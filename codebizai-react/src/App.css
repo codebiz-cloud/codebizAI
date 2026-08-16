@@ -1,0 +1,181 @@
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#0f172a,#1e3a8a);
+  color:white;
+}
+
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 60px;
+}
+
+.navbar ul{
+  display:flex;
+  gap:30px;
+  list-style:none;
+}
+
+.navbar li{
+  cursor:pointer;
+}
+
+.login-btn{
+  padding:10px 20px;
+  border:none;
+  border-radius:8px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+
+.hero{
+  height:85vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+
+.hero h1{
+  font-size:60px;
+  margin-bottom:20px;
+}
+
+.hero p{
+  font-size:22px;
+  max-width:700px;
+  line-height:1.6;
+  margin-bottom:30px;
+}
+
+.hero-btn{
+  padding:15px 35px;
+  font-size:20px;
+  border:none;
+  border-radius:10px;
+  background:#3b82f6;
+  color:white;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.hero-btn:hover{
+  background:#2563eb;
+  transform:scale(1.05);
+}.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 60px;
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(15px);
+position:sticky;
+top:0;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.logo-icon{
+font-size:28px;
+color:#3b82f6;
+}
+
+.logo-text{
+font-size:24px;
+font-weight:bold;
+}
+
+.nav-links{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+.nav-links a{
+color:white;
+text-decoration:none;
+font-weight:500;
+}
+
+.nav-links a:hover{
+color:#60a5fa;
+}
+
+.nav-buttons{
+display:flex;
+gap:12px;
+}
+
+.login-btn{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.start-btn{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+.start-btn:hover{
+background:#1d4ed8;
+}.badge{
+background:#1e3a8a;
+padding:8px 16px;
+border-radius:30px;
+margin-bottom:25px;
+font-size:14px;
+}
+
+.hero h1{
+font-size:64px;
+line-height:1.1;
+margin-bottom:20px;
+}
+
+.hero p{
+max-width:700px;
+font-size:20px;
+line-height:1.8;
+margin-bottom:35px;
+}
+
+.hero-buttons{
+display:flex;
+gap:20px;
+}
+
+.demo-btn{
+padding:12px 24px;
+border:1px solid #3b82f6;
+background:transparent;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+.demo-btn:hover{
+background:#3b82f6;
+}nav {
+  position: relative;
+  z-index: 9999;
+}
