@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+
 import Sidebar from "../components/Sidebar";
 import ChatBox from "../components/ChatBox";
 import ChatInput from "../components/ChatInput";
 
 import { auth, db } from "../firebase";
+
 import {
   collection,
   addDoc,
@@ -11,49 +13,59 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 
+import { sendMessage as sendAIMessage } from "../services/api";
+
 function Dashboard() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // Load previous chat history
   useEffect(() => {
     loadHistory();
   }, []);
 
-  const loadHistory = async () => {
+  async function loadHistory() {
     try {
       const user = auth.currentUser;
 
       if (!user) return;
 
-      const snap = await getDocs(
+      const snapshot = await getDocs(
         collection(db, "users", user.uid, "messages")
       );
 
       const history = [];
 
-      snap.forEach((doc) => {
+      snapshot.forEach((doc) => {
         const data = doc.data();
 
-        history.push({
-          text: data.userMessage,
-          isUser: true,
-        });
+        if (data.userMessage) {
+          history.push({
+            text: data.userMessage,
+            isUser: true,
+          });
+        }
 
-        history.push({
-          text: data.aiMessage,
-          isUser: false,
-        });
+        if (data.aiMessage) {
+          history.push({
+            text: data.aiMessage,
+            isUser: false,
+          });
+        }
       });
 
       setMessages(history);
-    } catch (err) {
-      console.log(err);
+    } catch (error) {
+      console.error("History error:", error);
     }
-  };
+  }
 
-  const sendMessage = async (message) => {
-    setMessages((prev) => [
-      ...prev,
+  async function sendMessage(message) {
+    if (!message.trim() || loading) return;
+
+    // Show user's message immediately
+    setMessages((previous) => [
+      ...previous,
       {
         text: message,
         isUser: true,
@@ -63,71 +75,66 @@ function Dashboard() {
     setLoading(true);
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/chat`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            message: `You are CodeBizAI, an AI Business Partner.
+      const aiReply = await sendAIMessage(
+        `You are CodeBizAI, an AI Business Partner.
 
-Help users build businesses, generate code, create websites, write blogs, emails and marketing plans.
+Help users with:
+- Business ideas
+- Website building
+- Code generation
+- AI tools
+- Marketing
+- Content writing
+- Emails
+- Business plans
+- Startup strategy
 
-User:
-${message}`,
-          }),
-        }
+Give clear, practical and useful answers.
+
+User message:
+${message}`
       );
 
-      const data = await res.json();
-
-      if (data.success) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            text: data.reply,
-            isUser: false,
-          },
-        ]);
-
-        const user = auth.currentUser;
-
-        if (user) {
-          await addDoc(
-            collection(db, "users", user.uid, "messages"),
-            {
-              userMessage: message,
-              aiMessage: data.reply,
-              createdAt: serverTimestamp(),
-            }
-          );
-        }
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            text: data.error,
-            isUser: false,
-          },
-        ]);
-      }
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
+      // Show AI response
+      setMessages((previous) => [
+        ...previous,
         {
-          text: "❌ Unable to connect to server.",
+          text: aiReply,
           isUser: false,
         },
       ]);
-    }
 
-    setLoading(false);
-  };
+      // Save conversation to Firebase
+      const user = auth.currentUser;
+
+      if (user) {
+        await addDoc(
+          collection(db, "users", user.uid, "messages"),
+          {
+            userMessage: message,
+            aiMessage: aiReply,
+            createdAt: serverTimestamp(),
+          }
+        );
+      }
+    } catch (error) {
+      console.error("AI connection error:", error);
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          text: "❌ Unable to connect to CodeBizAI server. Please try again.",
+          isUser: false,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="flex h-screen bg-gray-100">
+
       <Sidebar />
 
       <div className="flex-1 flex flex-col p-6">
@@ -147,7 +154,9 @@ ${message}`,
           loading={loading}
         />
 
-        <ChatInput onSend={sendMessage} />
+        <ChatInput
+          onSend={sendMessage}
+        />
 
       </div>
     </div>

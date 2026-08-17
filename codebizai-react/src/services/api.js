@@ -14,7 +14,7 @@ export async function sendMessage(message) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
+    throw new Error(data.error || "Server error");
   }
 
   return data.reply;
