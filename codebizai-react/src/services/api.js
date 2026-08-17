@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000";
+const API_URL = "https://codebizai.onrender.com";
 
 export async function sendMessage(message) {
   const response = await fetch(`${API_URL}/api/chat`, {
