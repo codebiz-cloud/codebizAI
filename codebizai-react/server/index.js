@@ -7,49 +7,83 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: "*",
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+
 app.use(express.json());
 
+const apiKey = process.env.GEMINI_API_KEY;
+
+if (!apiKey) {
+  console.error("❌ GEMINI_API_KEY is missing");
+}
+
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey,
 });
 
+// Health check
 app.get("/", (req, res) => {
-  res.send("✅ CodeBizAI Backend Running");
+  res.json({
+    success: true,
+    message: "✅ CodeBizAI Backend Running",
+  });
 });
 
+// AI Chat
 app.post("/api/chat", async (req, res) => {
   try {
     const { message } = req.body;
 
-    if (!message) {
+    if (!message || !message.trim()) {
       return res.status(400).json({
         success: false,
         error: "Message is required",
       });
     }
 
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        error: "GEMINI_API_KEY is not configured on server",
+      });
+    }
+
     const response = await ai.models.generateContent({
-      model: "gemini-flash-latest",
+      model: "gemini-2.5-flash",
       contents: message,
     });
 
-    res.json({
+    const reply = response.text;
+
+    if (!reply) {
+      return res.status(500).json({
+        success: false,
+        error: "Gemini returned an empty response",
+      });
+    }
+
+    return res.json({
       success: true,
-      reply: response.text,
+      reply,
     });
   } catch (error) {
-    console.error("Gemini Error:", error);
+    console.error("❌ Gemini Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      error: error.message || "Internal Server Error",
+      error: error?.message || "Gemini API error",
     });
   }
 });
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 CodeBizAI server running on port ${PORT}`);
 });
