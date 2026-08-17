@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-
 import Sidebar from "../components/Sidebar";
 import ChatBox from "../components/ChatBox";
 import ChatInput from "../components/ChatInput";
 
 import { auth, db } from "../firebase";
-
 import {
   collection,
   addDoc,
@@ -19,53 +17,45 @@ function Dashboard() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Load previous chat history
   useEffect(() => {
     loadHistory();
   }, []);
 
-  async function loadHistory() {
+  const loadHistory = async () => {
     try {
       const user = auth.currentUser;
 
       if (!user) return;
 
-      const snapshot = await getDocs(
+      const snap = await getDocs(
         collection(db, "users", user.uid, "messages")
       );
 
       const history = [];
 
-      snapshot.forEach((doc) => {
+      snap.forEach((doc) => {
         const data = doc.data();
 
-        if (data.userMessage) {
-          history.push({
-            text: data.userMessage,
-            isUser: true,
-          });
-        }
+        history.push({
+          text: data.userMessage,
+          isUser: true,
+        });
 
-        if (data.aiMessage) {
-          history.push({
-            text: data.aiMessage,
-            isUser: false,
-          });
-        }
+        history.push({
+          text: data.aiMessage,
+          isUser: false,
+        });
       });
 
       setMessages(history);
     } catch (error) {
       console.error("History error:", error);
     }
-  }
+  };
 
-  async function sendMessage(message) {
-    if (!message.trim() || loading) return;
-
-    // Show user's message immediately
-    setMessages((previous) => [
-      ...previous,
+  const sendMessage = async (message) => {
+    setMessages((prev) => [
+      ...prev,
       {
         text: message,
         isUser: true,
@@ -75,36 +65,16 @@ function Dashboard() {
     setLoading(true);
 
     try {
-      const aiReply = await sendAIMessage(
-        `You are CodeBizAI, an AI Business Partner.
+      const reply = await sendAIMessage(message);
 
-Help users with:
-- Business ideas
-- Website building
-- Code generation
-- AI tools
-- Marketing
-- Content writing
-- Emails
-- Business plans
-- Startup strategy
-
-Give clear, practical and useful answers.
-
-User message:
-${message}`
-      );
-
-      // Show AI response
-      setMessages((previous) => [
-        ...previous,
+      setMessages((prev) => [
+        ...prev,
         {
-          text: aiReply,
+          text: reply,
           isUser: false,
         },
       ]);
 
-      // Save conversation to Firebase
       const user = auth.currentUser;
 
       if (user) {
@@ -112,33 +82,31 @@ ${message}`
           collection(db, "users", user.uid, "messages"),
           {
             userMessage: message,
-            aiMessage: aiReply,
+            aiMessage: reply,
             createdAt: serverTimestamp(),
           }
         );
       }
     } catch (error) {
-      console.error("AI connection error:", error);
+      console.error("AI Chat Error:", error);
 
-      setMessages((previous) => [
-        ...previous,
+      setMessages((prev) => [
+        ...prev,
         {
           text: "❌ Unable to connect to CodeBizAI server. Please try again.",
           isUser: false,
         },
       ]);
-    } finally {
-      setLoading(false);
     }
-  }
+
+    setLoading(false);
+  };
 
   return (
     <div className="flex h-screen bg-gray-100">
-
       <Sidebar />
 
       <div className="flex-1 flex flex-col p-6">
-
         <div className="mb-6">
           <h1 className="text-4xl font-bold">
             🤝 Your AI Business Partner
@@ -154,10 +122,7 @@ ${message}`
           loading={loading}
         />
 
-        <ChatInput
-          onSend={sendMessage}
-        />
-
+        <ChatInput onSend={sendMessage} />
       </div>
     </div>
   );
