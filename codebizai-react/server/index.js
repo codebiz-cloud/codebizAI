@@ -50,14 +50,29 @@ app.post("/api/chat", async (req, res) => {
     if (!apiKey) {
       return res.status(500).json({
         success: false,
-        error: "GEMINI_API_KEY is not configured on server",
+        error: "GEMINI_API_KEY is not configured",
       });
     }
 
-    const response = await ai.models.generateContent({
-      model:"gemini-3.6-flash",
-      contents: message,
-    });
+    let response;
+
+    // Primary model
+    try {
+      response = await ai.models.generateContent({
+        model: "gemini-3.6-flash",
+        contents: message,
+      });
+    } catch (primaryError) {
+      console.log(
+        "⚠️ Gemini 3.6 unavailable. Trying fallback model..."
+      );
+
+      // Fallback model
+      response = await ai.models.generateContent({
+        model: "gemini-3.5-flash",
+        contents: message,
+      });
+    }
 
     const reply = response.text;
 
