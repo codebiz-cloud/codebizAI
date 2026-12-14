@@ -1,6 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
+
+const NAV_ITEMS = [
+  { to: "/dashboard", label: "🤝 AI Business Partner", short: "Chat" },
+  { to: "/snap-sell", label: "📸 Snap & Sell", short: "Snap & Sell" },
+];
 
 function Sidebar() {
   const navigate = useNavigate();
@@ -9,98 +14,72 @@ function Sidebar() {
     try {
       await signOut(auth);
       navigate("/login");
-    } catch (error) {
-      alert("Logout failed");
+    } catch {
+      alert("Logout failed. Please try again.");
     }
   };
 
+  const desktopLinkClass = ({ isActive }) =>
+    `flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+      isActive ? "bg-blue-600 text-white" : "hover:bg-gray-800"
+    }`;
+
+  const mobileLinkClass = ({ isActive }) =>
+    `px-3 py-2 rounded-lg text-sm font-semibold transition ${
+      isActive ? "bg-blue-600 text-white" : "text-gray-300"
+    }`;
+
   return (
-    <aside className="w-72 h-screen bg-gray-950 border-r border-gray-800 text-white flex flex-col">
-
-      {/* Logo */}
-      <div className="p-6 border-b border-gray-800">
-        <h1 className="text-3xl font-extrabold">
+    <>
+      {/* Mobile top bar */}
+      <header className="md:hidden bg-gray-950 text-white border-b border-gray-800 px-4 py-3 flex items-center justify-between gap-2">
+        <span className="font-extrabold text-lg">
           🚀 <span className="text-blue-500">CodeBizAI</span>
-        </h1>
-        <p className="text-gray-400 text-sm mt-2">
-          Your AI Business Partner
-        </p>
-      </div>
+        </span>
 
-      {/* Navigation */}
-      <nav className="flex-1 p-5 space-y-2">
+        <nav className="flex items-center gap-1">
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} className={mobileLinkClass}>
+              {item.short}
+            </NavLink>
+          ))}
 
-        <Link
-          to="/dashboard"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          🏠 Dashboard
-        </Link>
+          <button
+            onClick={handleLogout}
+            className="px-3 py-2 rounded-lg text-sm text-red-400"
+          >
+            Logout
+          </button>
+        </nav>
+      </header>
 
-        <Link
-          to="/ai-chat"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          🤖 AI Business Partner
-        </Link>
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex w-72 h-screen bg-gray-950 border-r border-gray-800 text-white flex-col shrink-0">
+        <div className="p-6 border-b border-gray-800">
+          <h1 className="text-3xl font-extrabold">
+            🚀 <span className="text-blue-500">CodeBizAI</span>
+          </h1>
+          <p className="text-gray-400 text-sm mt-2">Your AI Business Partner</p>
+        </div>
 
-        <Link
-          to="/code-generator"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          💻 Code Generator
-        </Link>
+        <nav className="flex-1 p-5 space-y-2">
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} className={desktopLinkClass}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
 
-        <Link
-          to="/blog-writer"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          ✍️ Content Generator
-        </Link>
-
-        <Link
-          to="/image-generator"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          🎨 Image Generator
-        </Link>
-
-        <Link
-          to="/translator"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          🌍 Translator
-        </Link>
-
-        <Link
-          to="/pdf-summarizer"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          📄 PDF Summarizer
-        </Link>
-
-        <Link
-          to="/settings"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gray-800 transition"
-        >
-          ⚙️ Settings
-        </Link>
-
-      </nav>
-
-      {/* Bottom */}
-      <div className="p-5 border-t border-gray-800">
-
-        <button
-          onClick={handleLogout}
-          className="w-full bg-red-600 hover:bg-red-700 transition py-3 rounded-xl font-semibold"
-        >
-          Logout
-        </button>
-
-      </div>
-
-    </aside>
+        <div className="p-5 border-t border-gray-800">
+          <button
+            onClick={handleLogout}
+            className="w-full bg-red-600 hover:bg-red-700 transition py-3 rounded-xl font-semibold"
+          >
+            Logout
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }
 

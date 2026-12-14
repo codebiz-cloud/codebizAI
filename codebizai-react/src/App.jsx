@@ -4,14 +4,7 @@ import Home from "./pages/Home";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-
-import AIChat from "./pages/AIChat";
-import CodeGenerator from "./pages/CodeGenerator";
-import BlogWriter from "./pages/BlogWriter";
-import EmailWriter from "./pages/EmailWriter";
-import Translator from "./pages/Translator";
-import PdfSummarizer from "./pages/PdfSummarizer";
-import ImageGenerator from "./pages/ImageGenerator";
+import SnapSell from "./pages/SnapSell";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -32,64 +25,10 @@ function App() {
       />
 
       <Route
-        path="/ai-chat"
+        path="/snap-sell"
         element={
           <ProtectedRoute>
-            <AIChat />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/code-generator"
-        element={
-          <ProtectedRoute>
-            <CodeGenerator />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/blog-writer"
-        element={
-          <ProtectedRoute>
-            <BlogWriter />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/email-writer"
-        element={
-          <ProtectedRoute>
-            <EmailWriter />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/translator"
-        element={
-          <ProtectedRoute>
-            <Translator />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/pdf-summarizer"
-        element={
-          <ProtectedRoute>
-            <PdfSummarizer />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/image-generator"
-        element={
-          <ProtectedRoute>
-            <ImageGenerator />
+            <SnapSell />
           </ProtectedRoute>
         }
       />

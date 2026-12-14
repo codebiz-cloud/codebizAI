@@ -8,6 +8,8 @@ import {
   collection,
   addDoc,
   getDocs,
+  orderBy,
+  query,
   serverTimestamp,
 } from "firebase/firestore";
 
@@ -18,17 +20,17 @@ function Dashboard() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadHistory();
-  }, []);
-
-  const loadHistory = async () => {
+    const loadHistory = async () => {
     try {
       const user = auth.currentUser;
 
       if (!user) return;
 
       const snap = await getDocs(
-        collection(db, "users", user.uid, "messages")
+        query(
+          collection(db, "users", user.uid, "messages"),
+          orderBy("createdAt", "asc")
+        )
       );
 
       const history = [];
@@ -51,7 +53,10 @@ function Dashboard() {
     } catch (error) {
       console.error("History error:", error);
     }
-  };
+    };
+
+    loadHistory();
+  }, []);
 
   const sendMessage = async (message) => {
     setMessages((prev) => [
@@ -103,12 +108,12 @@ function Dashboard() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row h-screen bg-gray-100">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col p-6">
+      <div className="flex-1 flex flex-col p-4 md:p-6 min-h-0">
         <div className="mb-6">
-          <h1 className="text-4xl font-bold">
+          <h1 className="text-2xl md:text-4xl font-bold">
             🤝 Your AI Business Partner
           </h1>
 

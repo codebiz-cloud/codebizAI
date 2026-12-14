@@ -6,6 +6,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
 import Razorpay from "razorpay";
+import { requireUser, createDailyLimiter } from "./auth.js";
+import { validateSnapSellInput, generateSalesKit } from "./snapSell.js";
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -19,11 +21,12 @@ app.use(
   cors({
     origin: "*",
     methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-app.use(express.json());
+// Larger limit so Snap & Sell can receive a product photo.
+app.use(express.json({ limit: "10mb" }));
 
 // ==============================
 // GEMINI
@@ -95,7 +98,7 @@ app.get("/", (req, res) => {
 // AI CHAT
 // ==============================
 
-app.post("/api/chat", async (req, res) => {
+app.post("/api/chat", requireUser, async (req, res) => {
   try {
     const { message } = req.body;
 
@@ -292,7 +295,7 @@ app.post("/api/payment/verify", async (req, res) => {
 // AI VIDEO GENERATOR
 // ==============================
 
-app.post("/api/video/generate", async (req, res) => {
+app.post("/api/video/generate", requireUser, async (req, res) => {
   try {
     const { prompt } = req.body;
 
@@ -347,6 +350,66 @@ ${prompt}
       error: geminiError.error,
     });
   }
+});
+
+// ==============================
+// SNAP & SELL (photo -> sales kit)
+// ==============================
+
+const SNAP_SELL_DAILY_LIMIT = Number(process.env.SNAP_SELL_DAILY_LIMIT) || 10;
+const snapSellLimiter = createDailyLimiter(SNAP_SELL_DAILY_LIMIT);
+
+app.post("/api/snap-sell", requireUser, async (req, res) => {
+  const { error, value } = validateSnapSellInput(req.body);
+
+  if (error) {
+    return res.status(400).json({ success: false, error });
+  }
+
+  if (!ai) {
+    return res.status(500).json({
+      success: false,
+      error: "GEMINI_API_KEY is not configured",
+    });
+  }
+
+  const remaining = snapSellLimiter.take(req.user.uid);
+
+  if (remaining < 0) {
+    return res.status(429).json({
+      success: false,
+      error: `Today's limit of ${SNAP_SELL_DAILY_LIMIT} sales kits is used. Please come back tomorrow.`,
+    });
+  }
+
+  try {
+    const kit = await generateSalesKit(ai, value, [
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+    ]);
+
+    return res.json({ success: true, kit, remaining });
+  } catch (err) {
+    snapSellLimiter.refund(req.user.uid);
+    const geminiError = getGeminiErrorResponse(err);
+    console.error("Snap & Sell failed:", geminiError.error);
+
+    return res.status(geminiError.status).json({
+      success: false,
+      error: geminiError.error,
+    });
+  }
+});
+
+// Clear message when a photo is bigger than the JSON limit.
+app.use((err, req, res, next) => {
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      error: "Photo is too large. Please use a smaller photo.",
+    });
+  }
+  return next(err);
 });
 
 // ==============================

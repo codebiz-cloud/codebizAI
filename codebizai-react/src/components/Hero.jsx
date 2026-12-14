@@ -46,10 +46,11 @@ function Hero() {
 
           <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
             <h3 className="text-xl font-bold mb-3">
-              💻 Build Faster
+              📸 Snap &amp; Sell
             </h3>
             <p className="text-gray-400">
-              Generate code, websites, emails, documents and AI content in minutes.
+              One product photo becomes a full sales kit: listing, price idea,
+              WhatsApp and Instagram posts, in Telugu, Hindi and more.
             </p>
           </div>
 
