@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Paste this in Firebase console → Firestore Database → Rules → Publish.
+// The backend (Admin SDK) ignores these rules; they only limit what the
+// website can do directly. Plans, usage and payments can be changed ONLY by
+// the backend, so nobody can give themselves a free Pro plan.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Chat history and saved sales kits: each user sees only their own.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Plan and daily usage: user can read own, never write.
+    match /subscriptions/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /usage/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Payment records: backend only.
+    match /payments/{paymentId} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -3,8 +3,8 @@ import { auth } from "../firebase";
 const API_URL =
   import.meta.env.VITE_API_URL || "https://codebizai.onrender.com";
 
-// Every AI request carries the user's Firebase login token, so the backend
-// can refuse strangers and protect the Gemini bill.
+// Every private request carries the user's Firebase login token, so the
+// backend can refuse strangers and protect the Gemini bill.
 async function authHeaders() {
   const user = auth.currentUser;
 
@@ -20,11 +20,13 @@ async function authHeaders() {
   };
 }
 
-async function postJson(path, body) {
+async function request(path, { method = "GET", body, withAuth = true } = {}) {
+  const headers = withAuth ? await authHeaders() : { "Content-Type": "application/json" };
+
   const response = await fetch(`${API_URL}${path}`, {
-    method: "POST",
-    headers: await authHeaders(),
-    body: JSON.stringify(body),
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 
   let data = {};
@@ -35,26 +37,41 @@ async function postJson(path, body) {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || "Server error. Please try again.");
+    const error = new Error(data.error || "Server error. Please try again.");
+    error.status = response.status;
+    error.data = data;
+    throw error;
   }
 
   return data;
 }
 
 export async function sendMessage(message) {
-  const data = await postJson("/api/chat", { message });
+  const data = await request("/api/chat", { method: "POST", body: { message } });
   return data.reply;
 }
 
 export async function generateSalesKit({ image, mimeType, language, hint, price, shopName }) {
-  const data = await postJson("/api/snap-sell", {
-    image,
-    mimeType,
-    language,
-    hint,
-    price,
-    shopName,
+  const data = await request("/api/snap-sell", {
+    method: "POST",
+    body: { image, mimeType, language, hint, price, shopName },
   });
 
   return { kit: data.kit, remaining: data.remaining };
+}
+
+export async function getPlans() {
+  return request("/api/plans", { withAuth: false });
+}
+
+export async function getMyPlan() {
+  return request("/api/me/plan");
+}
+
+export async function createOrder(plan) {
+  return request("/api/payment/create-order", { method: "POST", body: { plan } });
+}
+
+export async function verifyPayment(razorpayResponse) {
+  return request("/api/payment/verify", { method: "POST", body: razorpayResponse });
 }

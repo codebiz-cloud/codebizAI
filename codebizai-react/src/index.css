@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f4f6;
+/*
+  Tailwind already resets margin/padding (preflight).
+  Custom base styles must stay inside @layer base, otherwise they
+  override Tailwind spacing classes like p-6, mt-4 and mx-auto.
+*/
+@layer base {
+  body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+  }
 }

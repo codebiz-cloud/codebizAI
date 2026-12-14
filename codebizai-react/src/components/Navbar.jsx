@@ -13,6 +13,16 @@ function Navbar() {
           🚀 <span className="text-blue-500">CodeBizAI</span>
         </Link>
 
+        {/* Mobile menu */}
+        <div className="flex md:hidden items-center gap-4 text-gray-300 text-sm font-medium">
+          <Link to="/pricing" className="hover:text-blue-400">
+            Pricing
+          </Link>
+          <Link to="/login" className="hover:text-blue-400">
+            Login
+          </Link>
+        </div>
+
         {/* Menu */}
         <div className="hidden md:flex items-center gap-8 text-gray-300 font-medium">
 
@@ -29,6 +39,13 @@ function Navbar() {
           >
             Features
           </a>
+
+          <Link
+            to="/pricing"
+            className="hover:text-blue-400 transition"
+          >
+            Pricing
+          </Link>
 
           <Link
             to="/login"

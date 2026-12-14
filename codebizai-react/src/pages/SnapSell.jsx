@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 import Sidebar from "../components/Sidebar";
 import { auth, db } from "../firebase";
-import { generateSalesKit } from "../services/api";
+import { generateSalesKit, getMyPlan } from "../services/api";
 
 const LANGUAGES = [
   "Telugu",
@@ -130,6 +131,17 @@ function SnapSell() {
   const [error, setError] = useState("");
   const [kit, setKit] = useState(null);
   const [remaining, setRemaining] = useState(null);
+  const [planName, setPlanName] = useState("");
+  const [limitReached, setLimitReached] = useState(false);
+
+  useEffect(() => {
+    getMyPlan()
+      .then((data) => {
+        setPlanName(data.plan.name);
+        setRemaining(data.snapSellLeftToday);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => save(LANGUAGE_KEY, language), [language]);
   useEffect(() => save(SHOP_KEY, shopName), [shopName]);
@@ -157,6 +169,7 @@ function SnapSell() {
 
     setLoading(true);
     setError("");
+    setLimitReached(false);
     setKit(null);
 
     try {
@@ -185,6 +198,10 @@ function SnapSell() {
       }
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
+      if (err.data?.limitReached) {
+        setLimitReached(true);
+        setRemaining(0);
+      }
     } finally {
       setLoading(false);
     }
@@ -308,7 +325,17 @@ function SnapSell() {
             </div>
 
             {error && (
-              <p className="bg-red-50 text-red-700 rounded-xl px-4 py-3">{error}</p>
+              <div className="bg-red-50 text-red-700 rounded-xl px-4 py-3">
+                <p>{error}</p>
+                {limitReached && (
+                  <Link
+                    to="/pricing"
+                    className="inline-block mt-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg"
+                  >
+                    💎 See plans
+                  </Link>
+                )}
+              </div>
             )}
 
             <div className="flex gap-3">
@@ -334,7 +361,16 @@ function SnapSell() {
 
             {remaining !== null && (
               <p className="text-sm text-gray-500 text-center">
-                {remaining} free sales kits left today
+                {planName && `${planName} plan · `}
+                {remaining} sales kits left today
+                {planName === "Free" && (
+                  <>
+                    {" · "}
+                    <Link to="/pricing" className="text-blue-600 font-semibold">
+                      Get more
+                    </Link>
+                  </>
+                )}
               </p>
             )}
           </section>

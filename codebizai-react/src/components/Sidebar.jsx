@@ -5,6 +5,7 @@ import { auth } from "../firebase";
 const NAV_ITEMS = [
   { to: "/dashboard", label: "🤝 AI Business Partner", short: "Chat" },
   { to: "/snap-sell", label: "📸 Snap & Sell", short: "Snap & Sell" },
+  { to: "/pricing", label: "💎 Upgrade plan", short: "💎" },
 ];
 
 function Sidebar() {

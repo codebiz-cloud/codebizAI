@@ -1,19 +1,24 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import crypto from "crypto";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI } from "@google/genai";
-import Razorpay from "razorpay";
-import { requireUser, createDailyLimiter } from "./auth.js";
-import { validateSnapSellInput, generateSalesKit } from "./snapSell.js";
 
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 // Local credentials remain server-only. Deployment platforms provide these
 // variables directly; local development loads server/.env.
+// (Loaded before the other local modules read process.env.)
 dotenv.config({ path: path.resolve(serverDirectory, ".env") });
+
+const { GoogleGenAI } = await import("@google/genai");
+const { default: Razorpay } = await import("razorpay");
+const { firestore } = await import("./firebaseAdmin.js");
+const { requireUser } = await import("./auth.js");
+const { createFirestoreBilling, createMemoryBilling } = await import("./billing.js");
+const { publicPlans, getActivePlan } = await import("./plans.js");
+const { registerPaymentRoutes, registerPaymentWebhook } = await import("./payments.js");
+const { validateSnapSellInput, generateSalesKit } = await import("./snapSell.js");
 
 const app = express();
 
@@ -25,14 +30,12 @@ app.use(
   })
 );
 
-// Larger limit so Snap & Sell can receive a product photo.
-app.use(express.json({ limit: "10mb" }));
-
 // ==============================
 // GEMINI
 // ==============================
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash"];
 
 if (!GEMINI_API_KEY) {
   console.error("❌ GEMINI_API_KEY is missing");
@@ -61,27 +64,33 @@ function getGeminiErrorResponse(error) {
 }
 
 // ==============================
-// RAZORPAY
+// RAZORPAY + BILLING
 // ==============================
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET;
 
-if (!RAZORPAY_KEY_ID) {
-  console.warn("⚠️ RAZORPAY_KEY_ID is missing");
-}
-
-if (!RAZORPAY_KEY_SECRET) {
-  console.warn("⚠️ RAZORPAY_KEY_SECRET is missing");
-}
+if (!RAZORPAY_KEY_ID) console.warn("⚠️ RAZORPAY_KEY_ID is missing");
+if (!RAZORPAY_KEY_SECRET) console.warn("⚠️ RAZORPAY_KEY_SECRET is missing");
+if (!RAZORPAY_WEBHOOK_SECRET) console.warn("⚠️ RAZORPAY_WEBHOOK_SECRET is missing (webhook disabled)");
 
 const razorpay =
   RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET
-    ? new Razorpay({
-        key_id: RAZORPAY_KEY_ID,
-        key_secret: RAZORPAY_KEY_SECRET,
-      })
+    ? new Razorpay({ key_id: RAZORPAY_KEY_ID, key_secret: RAZORPAY_KEY_SECRET })
     : null;
+
+const billing = firestore ? createFirestoreBilling(firestore) : createMemoryBilling();
+
+// Webhook needs the raw body, so it is registered before express.json().
+registerPaymentWebhook(app, {
+  razorpay,
+  billing,
+  webhookSecret: RAZORPAY_WEBHOOK_SECRET,
+});
+
+// Larger limit so Snap & Sell can receive a product photo.
+app.use(express.json({ limit: "10mb" }));
 
 // ==============================
 // HEALTH CHECK
@@ -92,6 +101,43 @@ app.get("/", (req, res) => {
     success: true,
     message: "✅ CodeBizAI Backend Running",
   });
+});
+
+// ==============================
+// PLANS
+// ==============================
+
+app.get("/api/plans", (req, res) => {
+  res.json({
+    success: true,
+    plans: publicPlans(),
+    paymentsEnabled: Boolean(razorpay && billing.paymentsEnabled),
+  });
+});
+
+app.get("/api/me/plan", requireUser, async (req, res) => {
+  try {
+    const subscription = await billing.getSubscription(req.user.uid);
+    const { plan, expiresAt } = getActivePlan(subscription);
+    const used = await billing.getUsage(req.user.uid, "snapSell");
+
+    return res.json({
+      success: true,
+      plan: { id: plan.id, name: plan.name, snapSellPerDay: plan.snapSellPerDay },
+      expiresAt,
+      snapSellLeftToday: Math.max(0, plan.snapSellPerDay - used),
+    });
+  } catch (error) {
+    console.error("❌ Plan lookup failed:", error);
+    return res.status(500).json({ success: false, error: "Could not load your plan." });
+  }
+});
+
+registerPaymentRoutes(app, {
+  razorpay,
+  billing,
+  keyId: RAZORPAY_KEY_ID,
+  keySecret: RAZORPAY_KEY_SECRET,
 });
 
 // ==============================
@@ -109,7 +155,7 @@ app.post("/api/chat", requireUser, async (req, res) => {
       });
     }
 
-    if (!GEMINI_API_KEY) {
+    if (!ai) {
       return res.status(500).json({
         success: false,
         error: "GEMINI_API_KEY is not configured",
@@ -120,16 +166,14 @@ app.post("/api/chat", requireUser, async (req, res) => {
 
     try {
       response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: GEMINI_MODELS[0],
         contents: message,
       });
-    } catch (primaryError) {
-      console.log(
-        "⚠️ Primary Gemini model failed. Trying fallback..."
-      );
+    } catch {
+      console.log("⚠️ Primary Gemini model failed. Trying fallback...");
 
       response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: GEMINI_MODELS[1],
         contents: message,
       });
     }
@@ -159,139 +203,6 @@ app.post("/api/chat", requireUser, async (req, res) => {
 });
 
 // ==============================
-// RAZORPAY CREATE ORDER
-// ==============================
-
-app.post("/api/payment/create-order", async (req, res) => {
-  try {
-    const { plan } = req.body;
-
-    const plans = {
-      basic: {
-        name: "Basic",
-        amount: 29,
-      },
-
-      pro: {
-        name: "Pro",
-        amount: 199,
-      },
-
-      business: {
-        name: "Business",
-        amount: 499,
-      },
-    };
-
-    const selectedPlan = plans[plan];
-
-    if (!selectedPlan) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid plan selected",
-      });
-    }
-
-    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
-      return res.status(500).json({
-        success: false,
-        error: "Razorpay keys are not configured",
-      });
-    }
-
-    const order = await razorpay.orders.create({
-      amount: selectedPlan.amount * 100,
-      currency: "INR",
-      receipt: `codebizai_${plan}_${Date.now()}`,
-      notes: {
-        plan,
-        planName: selectedPlan.name,
-      },
-    });
-
-    return res.json({
-      success: true,
-      order,
-      keyId: RAZORPAY_KEY_ID,
-      plan: selectedPlan,
-    });
-  } catch (error) {
-    console.error("❌ Razorpay Order Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error:
-        error?.message ||
-        "Unable to create Razorpay order",
-    });
-  }
-});
-
-// ==============================
-// RAZORPAY VERIFY PAYMENT
-// ==============================
-
-app.post("/api/payment/verify", async (req, res) => {
-  try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-    } = req.body;
-
-    if (
-      !razorpay_order_id ||
-      !razorpay_payment_id ||
-      !razorpay_signature
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Payment verification details are required",
-      });
-    }
-
-    if (!RAZORPAY_KEY_SECRET) {
-      return res.status(500).json({
-        success: false,
-        error: "Razorpay secret is not configured",
-      });
-    }
-
-    const generatedSignature = crypto
-      .createHmac("sha256", RAZORPAY_KEY_SECRET)
-      .update(
-        `${razorpay_order_id}|${razorpay_payment_id}`
-      )
-      .digest("hex");
-
-    if (generatedSignature !== razorpay_signature) {
-      return res.status(400).json({
-        success: false,
-        verified: false,
-        error: "Invalid payment signature",
-      });
-    }
-
-    return res.json({
-      success: true,
-      verified: true,
-      message: "✅ Payment verified successfully",
-    });
-  } catch (error) {
-    console.error(
-      "❌ Payment Verification Error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      error:
-        error?.message ||
-        "Payment verification failed",
-    });
-  }
-});
-// ==============================
 // AI VIDEO GENERATOR
 // ==============================
 
@@ -306,7 +217,7 @@ app.post("/api/video/generate", requireUser, async (req, res) => {
       });
     }
 
-    if (!GEMINI_API_KEY) {
+    if (!ai) {
       return res.status(500).json({
         success: false,
         error: "GEMINI_API_KEY is not configured",
@@ -314,7 +225,7 @@ app.post("/api/video/generate", requireUser, async (req, res) => {
     }
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: GEMINI_MODELS[0],
       contents: `
 You are CodeBizAI's AI Video Director.
 
@@ -356,9 +267,6 @@ ${prompt}
 // SNAP & SELL (photo -> sales kit)
 // ==============================
 
-const SNAP_SELL_DAILY_LIMIT = Number(process.env.SNAP_SELL_DAILY_LIMIT) || 10;
-const snapSellLimiter = createDailyLimiter(SNAP_SELL_DAILY_LIMIT);
-
 app.post("/api/snap-sell", requireUser, async (req, res) => {
   const { error, value } = validateSnapSellInput(req.body);
 
@@ -373,24 +281,35 @@ app.post("/api/snap-sell", requireUser, async (req, res) => {
     });
   }
 
-  const remaining = snapSellLimiter.take(req.user.uid);
+  const uid = req.user.uid;
+  let plan;
+  let remaining;
+
+  try {
+    plan = getActivePlan(await billing.getSubscription(uid)).plan;
+    remaining = await billing.takeUse(uid, "snapSell", plan.snapSellPerDay);
+  } catch (err) {
+    console.error("❌ Usage check failed:", err);
+    return res.status(500).json({ success: false, error: "Please try again in a moment." });
+  }
 
   if (remaining < 0) {
     return res.status(429).json({
       success: false,
-      error: `Today's limit of ${SNAP_SELL_DAILY_LIMIT} sales kits is used. Please come back tomorrow.`,
+      limitReached: true,
+      plan: plan.id,
+      error:
+        plan.id === "free"
+          ? `You used all ${plan.snapSellPerDay} free sales kits today. Upgrade to create more.`
+          : `You used all ${plan.snapSellPerDay} sales kits for today. Please come back tomorrow.`,
     });
   }
 
   try {
-    const kit = await generateSalesKit(ai, value, [
-      "gemini-3.6-flash",
-      "gemini-3.5-flash",
-    ]);
-
-    return res.json({ success: true, kit, remaining });
+    const kit = await generateSalesKit(ai, value, GEMINI_MODELS);
+    return res.json({ success: true, kit, remaining, plan: plan.id });
   } catch (err) {
-    snapSellLimiter.refund(req.user.uid);
+    await billing.refundUse(uid, "snapSell").catch(() => {});
     const geminiError = getGeminiErrorResponse(err);
     console.error("Snap & Sell failed:", geminiError.error);
 
@@ -419,7 +338,5 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `🚀 CodeBizAI server running on port ${PORT}`
-  );
+  console.log(`🚀 CodeBizAI server running on port ${PORT}`);
 });
