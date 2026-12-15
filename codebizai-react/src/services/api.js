@@ -20,14 +20,23 @@ async function authHeaders() {
   };
 }
 
-async function request(path, { method = "GET", body, withAuth = true } = {}) {
+async function request(path, { method = "GET", body, withAuth = true, timeoutMs = 100_000 } = {}) {
   const headers = withAuth ? await authHeaders() : { "Content-Type": "application/json" };
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    if (error?.name === "TimeoutError") {
+      throw new Error("The server took too long to answer. Please try again.", { cause: error });
+    }
+    throw new Error("Could not reach CodeBizAI server. Check your internet and try again.", { cause: error });
+  }
 
   let data = {};
   try {

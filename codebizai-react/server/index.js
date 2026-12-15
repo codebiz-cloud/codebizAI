@@ -268,6 +268,7 @@ ${prompt}
 // ==============================
 
 app.post("/api/snap-sell", requireUser, async (req, res) => {
+  console.log(`📸 Snap & Sell request from ${req.user.uid.slice(0, 6)}… (${Math.round(JSON.stringify(req.body || {}).length / 1024)} KB)`);
   const { error, value } = validateSnapSellInput(req.body);
 
   if (error) {

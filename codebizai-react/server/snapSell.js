@@ -17,6 +17,9 @@ const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 // so real requests are usually well under 500 KB.
 const MAX_BASE64_LENGTH = 8_000_000;
 
+// Per-model limit; two models stay under the website's 100 s wait.
+const MODEL_TIMEOUT_MS = 40_000;
+
 const textList = { type: Type.ARRAY, items: { type: Type.STRING } };
 
 export const SALES_KIT_SCHEMA = {
@@ -177,18 +180,27 @@ export async function generateSalesKit(ai, input, models) {
         responseMimeType: "application/json",
         responseSchema: SALES_KIT_SCHEMA,
         temperature: 0.7,
+        // Never let one slow AI call hang the request.
+        abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
+        httpOptions: { timeout: MODEL_TIMEOUT_MS },
       },
     });
 
   let lastError;
 
   for (const model of models) {
+    const started = Date.now();
     try {
       const response = await request(model);
-      return parseKit(response.text);
+      const kit = parseKit(response.text);
+      console.log(`✅ Snap & Sell ok on ${model} in ${Date.now() - started} ms`);
+      return kit;
     } catch (error) {
       lastError = error;
-      console.warn(`⚠️ Snap & Sell failed on ${model}:`, String(error?.message || error).slice(0, 200));
+      console.warn(
+        `⚠️ Snap & Sell failed on ${model} after ${Date.now() - started} ms:`,
+        String(error?.message || error).slice(0, 300)
+      );
     }
   }
 
