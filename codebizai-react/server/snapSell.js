@@ -1,4 +1,4 @@
-import { Type } from "@google/genai";
+import { Type, ThinkingLevel } from "@google/genai";
 
 export const SUPPORTED_LANGUAGES = [
   "Telugu",
@@ -17,8 +17,9 @@ const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 // so real requests are usually well under 500 KB.
 const MAX_BASE64_LENGTH = 8_000_000;
 
-// Per-model limit; two models stay under the website's 100 s wait.
-const MODEL_TIMEOUT_MS = 40_000;
+// Total time we give the AI; the website waits up to 100 s.
+const TOTAL_BUDGET_MS = 85_000;
+const MIN_ATTEMPT_MS = 20_000;
 
 const textList = { type: Type.ARRAY, items: { type: Type.STRING } };
 
@@ -35,8 +36,8 @@ export const SALES_KIT_SCHEMA = {
       type: Type.STRING,
       description: "Marketplace-style title in English, under 120 characters",
     },
-    title: { type: Type.STRING, description: "Same title in the chosen language" },
-    description: { type: Type.STRING },
+    title: { type: Type.STRING, description: "Same title in the chosen language, under 60 characters" },
+    description: { type: Type.STRING, description: "2-3 sentences" },
     keyFeatures: textList,
     priceEstimate: {
       type: Type.OBJECT,
@@ -139,12 +140,12 @@ ${price ? `- The owner's selling price is "${price}". Use it in the messages and
 ${shopName ? `- Shop name: "${shopName}". Mention it in the WhatsApp and Instagram texts.` : ""}
 ${hint ? `- Owner's note about the product: "${hint}".` : ""}
 - whatsappStatus: short and catchy, max 2 lines, 1-3 emojis.
-- whatsappBroadcast: a friendly message to existing customers, 4-6 lines, ending with a clear call to action (reply / visit shop).
-- instagramCaption: engaging caption, 3-6 lines with emojis.
-- hashtags: 8-12 relevant hashtags, mixing English and ${language} where natural, each starting with #.
-- keyFeatures: 4-6 short points.
-- customerFaq: 4 questions customers usually ask about this product, with short answers. If the answer depends on the shop (stock, delivery), say "please ask the shop" in ${language}.
-- photoTips: 2-3 short tips in ${language} to take a better photo of this product for selling.
+- whatsappBroadcast: a friendly message to existing customers, 3-4 lines, ending with a clear call to action (reply / DM / visit).
+- instagramCaption: engaging caption, 2-4 short lines with emojis, written for young Instagram buyers.
+- hashtags: 8 relevant hashtags, mixing English and ${language} where natural, each starting with #.
+- keyFeatures: 3-4 short points.
+- customerFaq: 3 questions buyers usually ask about this product, with short answers. If the answer depends on the shop (stock, delivery), say "please ask the shop" in ${language}.
+- photoTips: 2 short tips in ${language} to take a better photo of this product for selling.
 - If the photo does not show a sellable product, set isProduct to false, explain briefly in "description", and keep other fields short.
 `.trim();
 }
@@ -163,8 +164,24 @@ function parseKit(text) {
  * Calls Gemini with the photo and returns the parsed sales kit.
  * Tries the primary model first, then the fallback model.
  */
+function isTimeout(error) {
+  const text = String(error?.message || error);
+  return error?.name === "AbortError" || error?.name === "TimeoutError" || /DEADLINE_EXCEEDED|timed? ?out|aborted/i.test(text);
+}
+
+function isBadThinkingParam(error) {
+  return /thinking/i.test(String(error?.message || "")) && /INVALID_ARGUMENT|400/.test(String(error?.message || ""));
+}
+
+/**
+ * Calls Gemini with the photo and returns the parsed sales kit.
+ * Uses minimal "thinking" so answers come fast, stays inside a total time
+ * budget, and tries the fallback model only if time is left.
+ */
 export async function generateSalesKit(ai, input, models) {
-  const request = (model) =>
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
+
+  const request = (model, timeoutMs, withThinking) =>
     ai.models.generateContent({
       model,
       contents: [
@@ -180,28 +197,45 @@ export async function generateSalesKit(ai, input, models) {
         responseMimeType: "application/json",
         responseSchema: SALES_KIT_SCHEMA,
         temperature: 0.7,
-        // Never let one slow AI call hang the request.
-        abortSignal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
-        httpOptions: { timeout: MODEL_TIMEOUT_MS },
+        ...(withThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } : {}),
+        abortSignal: AbortSignal.timeout(timeoutMs),
+        httpOptions: { timeout: timeoutMs },
       },
     });
 
   let lastError;
 
   for (const model of models) {
-    const started = Date.now();
-    try {
-      const response = await request(model);
-      const kit = parseKit(response.text);
-      console.log(`✅ Snap & Sell ok on ${model} in ${Date.now() - started} ms`);
-      return kit;
-    } catch (error) {
-      lastError = error;
-      console.warn(
-        `⚠️ Snap & Sell failed on ${model} after ${Date.now() - started} ms:`,
-        String(error?.message || error).slice(0, 300)
-      );
+    let withThinking = true;
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const timeLeft = deadline - Date.now();
+      if (timeLeft < MIN_ATTEMPT_MS) throw lastError || new Error("Out of time");
+
+      const started = Date.now();
+      try {
+        const response = await request(model, timeLeft, withThinking);
+        const kit = parseKit(response.text);
+        console.log(`✅ Snap & Sell ok on ${model} in ${Date.now() - started} ms`);
+        return kit;
+      } catch (error) {
+        lastError = error;
+        console.warn(
+          `⚠️ Snap & Sell failed on ${model} after ${Date.now() - started} ms:`,
+          String(error?.message || error).slice(0, 300)
+        );
+
+        // Model doesn't accept the thinking setting: retry once without it.
+        if (withThinking && isBadThinkingParam(error)) {
+          withThinking = false;
+          continue;
+        }
+        break;
+      }
     }
+
+    // A timeout already used most of the budget; don't start a second model.
+    if (isTimeout(lastError)) break;
   }
 
   throw lastError;
