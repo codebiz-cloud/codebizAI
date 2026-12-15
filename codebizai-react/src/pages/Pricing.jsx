@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import { auth } from "../firebase";
 import { getMyPlan, getPlans } from "../services/api";
 import { buyPlan } from "../services/payments";
@@ -176,9 +177,13 @@ function Pricing() {
 
         <p className="text-center text-gray-500 text-sm mt-10">
           Plans are one-time payments, not auto-renewing. Buying again adds more days.
-          Payments are processed securely by Razorpay.
+          Payments are processed securely by Razorpay. By buying you agree to our{" "}
+          <Link to="/terms" className="underline">Terms</Link> and{" "}
+          <Link to="/refund-policy" className="underline">Refund Policy</Link>.
         </p>
       </main>
+
+      <Footer />
     </div>
   );
 }
