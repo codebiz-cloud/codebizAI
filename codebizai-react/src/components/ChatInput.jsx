@@ -5,32 +5,21 @@ function ChatInput({ onSend }) {
 
   const handleSend = () => {
     if (!message.trim()) return;
-
     onSend(message);
     setMessage("");
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      handleSend();
-    }
   };
 
   return (
     <div className="flex gap-3 mt-4">
       <input
         type="text"
-        placeholder="Ask anything..."
+        placeholder="Ask anything about selling..."
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        onKeyDown={handleKeyDown}
-        className="flex-1 border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+        onKeyDown={(e) => e.key === "Enter" && handleSend()}
+        className="field flex-1"
       />
-
-      <button
-        onClick={handleSend}
-        className="bg-blue-600 hover:bg-blue-700 text-white px-6 rounded-xl"
-      >
+      <button onClick={handleSend} className="btn-primary px-5">
         Send
       </button>
     </div>

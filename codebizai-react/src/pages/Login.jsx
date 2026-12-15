@@ -1,77 +1,69 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
-import { useNavigate } from "react-router-dom";
+import AuthLayout from "../components/AuthLayout";
+import { friendlyAuthError } from "../authErrors";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      setMessage("✅ Login Successful");
-      navigate("/dashboard");
-    } catch (error) {
-      setMessage(error.message);
+      navigate("/snap-sell");
+    } catch (err) {
+      setError(friendlyAuthError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
+    <AuthLayout
+      title="Welcome back 👋"
+      subtitle="Log in and make your next post."
+      footer={
+        <>
+          New here? <Link to="/signup" className="text-neon font-semibold">Create a free account</Link>
+        </>
+      }
     >
-      <form
-        onSubmit={handleLogin}
-        style={{
-          width: "350px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "15px",
-        }}
-      >
-        <h1>Login</h1>
-
+      <form onSubmit={handleLogin} className="space-y-4">
         <input
           type="email"
           placeholder="Email"
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
-          style={{ padding: "12px" }}
+          required
+          autoComplete="email"
+          className="field"
         />
-
         <input
           type="password"
           placeholder="Password"
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
-          style={{ padding: "12px" }}
+          required
+          autoComplete="current-password"
+          className="field"
         />
 
-        <button
-          type="submit"
-          style={{
-            padding: "12px",
-            background: "#2563eb",
-            color: "white",
-            border: "none",
-            borderRadius: "8px",
-          }}
-        >
-          Login
-        </button>
+        {error && <p className="rounded-xl bg-pink/10 text-pink px-4 py-3 text-sm">{error}</p>}
 
-        <p>{message}</p>
+        <button type="submit" disabled={loading} className="btn-primary w-full">
+          {loading ? "Logging in..." : "Login"}
+        </button>
       </form>
-    </div>
+    </AuthLayout>
   );
 }
 

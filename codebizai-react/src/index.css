@@ -1,13 +1,62 @@
 @import "tailwindcss";
 
+/* CodeBizAI brand tokens (used as Tailwind classes: bg-ink, text-neon, ...) */
+@theme {
+  --color-ink: #0a0a10;
+  --color-card: #14141f;
+  --color-line: #26263a;
+  --color-muted: #9b9bb4;
+  --color-neon: #c6ff3d;
+  --color-violet: #8b5cf6;
+  --color-pink: #f43f8e;
+
+  --font-sans: "Inter", system-ui, "Noto Sans Telugu", "Noto Sans", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+
 /*
-  Tailwind already resets margin/padding (preflight).
-  Custom base styles must stay inside @layer base, otherwise they
+  Custom base styles stay inside @layer base, otherwise they
   override Tailwind spacing classes like p-6, mt-4 and mx-auto.
 */
 @layer base {
   body {
-    font-family: Arial, sans-serif;
-    background: #f3f4f6;
+    background: var(--color-ink);
+    color: #fff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Brand utilities (Tailwind v4 @utility so they work with variants and @apply) */
+@utility brand-gradient {
+  background-image: linear-gradient(120deg, var(--color-violet), var(--color-pink));
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(120deg, #b69cff, var(--color-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility btn-primary {
+  @apply brand-gradient rounded-2xl px-6 py-3.5 font-semibold text-white shadow-lg shadow-pink/20 transition hover:brightness-110 disabled:opacity-50;
+}
+
+@utility btn-ghost {
+  @apply rounded-2xl border border-line px-6 py-3.5 font-semibold text-white transition hover:bg-white/5;
+}
+
+@utility field {
+  @apply w-full rounded-2xl border border-line bg-ink px-4 py-3 text-white placeholder:text-muted outline-none focus:border-violet focus:ring-2 focus:ring-violet/30;
+}
+
+@utility panel {
+  @apply rounded-3xl border border-line bg-card;
 }

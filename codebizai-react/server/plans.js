@@ -7,7 +7,7 @@ export const PLANS = {
     price: 0,
     days: 0,
     snapSellPerDay: 3,
-    features: ["3 Snap & Sell kits per day", "AI Business Partner chat"],
+    features: ["3 posts per day", "Instagram Story designs", "AI hustle coach chat"],
   },
   basic: {
     id: "basic",
@@ -15,7 +15,7 @@ export const PLANS = {
     price: 29,
     days: 7,
     snapSellPerDay: 20,
-    features: ["20 Snap & Sell kits per day", "Valid for 7 days", "All 8 languages"],
+    features: ["20 posts per day", "Valid for 7 days", "All 8 languages"],
   },
   pro: {
     id: "pro",
@@ -24,7 +24,7 @@ export const PLANS = {
     days: 30,
     snapSellPerDay: 50,
     popular: true,
-    features: ["50 Snap & Sell kits per day", "Valid for 30 days", "All 8 languages"],
+    features: ["50 posts per day", "Valid for 30 days", "All 8 languages"],
   },
   business: {
     id: "business",
@@ -33,9 +33,9 @@ export const PLANS = {
     days: 30,
     snapSellPerDay: 200,
     features: [
-      "200 Snap & Sell kits per day",
+      "200 posts per day",
       "Valid for 30 days",
-      "For shops with many products",
+      "For shops & resellers with many products",
     ],
   },
 };

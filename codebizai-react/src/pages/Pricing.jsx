@@ -75,19 +75,19 @@ function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-ink text-white">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
         <div className="text-center max-w-2xl mx-auto">
-          <h1 className="text-3xl md:text-5xl font-extrabold">Simple pricing</h1>
-          <p className="text-gray-400 mt-4 text-lg">
-            Start free. Pay only when your shop needs more sales kits.
+          <h1 className="text-3xl md:text-5xl font-bold">Pricing that fits <span className="text-gradient">pocket money</span></h1>
+          <p className="text-muted mt-4 text-lg">
+            Start free. Upgrade when your side hustle takes off.
             Pay with UPI, card or net banking.
           </p>
 
           {myPlan && (
-            <p className="mt-6 inline-block bg-blue-600/20 text-blue-300 px-4 py-2 rounded-full text-sm font-semibold">
+            <p className="mt-6 inline-block bg-neon/10 text-neon px-4 py-2 rounded-full text-sm font-semibold">
               Your plan: {myPlan.plan.name}
               {myPlan.expiresAt ? ` · active till ${formatDate(myPlan.expiresAt)}` : ""}
             </p>
@@ -124,12 +124,12 @@ function Pricing() {
             return (
               <div
                 key={plan.id}
-                className={`rounded-2xl p-6 border flex flex-col ${
-                  plan.popular ? "border-blue-500 bg-blue-950/40" : "border-gray-800 bg-gray-900"
+                className={`rounded-3xl p-6 border flex flex-col ${
+                  plan.popular ? "border-violet bg-violet/10 shadow-xl shadow-violet/20" : "border-line bg-card"
                 }`}
               >
                 {plan.popular && (
-                  <span className="self-start text-xs font-bold bg-blue-600 px-3 py-1 rounded-full mb-3">
+                  <span className="self-start text-xs font-bold bg-neon text-ink px-3 py-1 rounded-full mb-3">
                     MOST POPULAR
                   </span>
                 )}
@@ -138,10 +138,10 @@ function Pricing() {
 
                 <p className="mt-3">
                   <span className="text-4xl font-extrabold">₹{plan.price}</span>
-                  {plan.days > 0 && <span className="text-gray-400"> / {plan.days} days</span>}
+                  {plan.days > 0 && <span className="text-muted"> / {plan.days} days</span>}
                 </p>
 
-                <ul className="mt-5 space-y-2 text-gray-300 flex-1">
+                <ul className="mt-5 space-y-2 text-white/80 flex-1">
                   {plan.features.map((feature) => (
                     <li key={feature}>✓ {feature}</li>
                   ))}
@@ -150,7 +150,7 @@ function Pricing() {
                 {plan.price === 0 ? (
                   <Link
                     to={user ? "/snap-sell" : "/signup"}
-                    className="mt-6 text-center border border-gray-600 hover:bg-white hover:text-black transition py-3 rounded-xl font-semibold"
+                    className="mt-6 text-center btn-ghost"
                   >
                     {user ? "Use free" : "Start free"}
                   </Link>
@@ -159,8 +159,8 @@ function Pricing() {
                     type="button"
                     onClick={() => onBuy(plan.id)}
                     disabled={!paymentsEnabled || Boolean(buying)}
-                    className={`mt-6 py-3 rounded-xl font-semibold transition disabled:opacity-50 ${
-                      plan.popular ? "bg-blue-600 hover:bg-blue-700" : "bg-white text-black hover:bg-gray-200"
+                    className={`mt-6 py-3 rounded-2xl font-semibold transition disabled:opacity-50 ${
+                      plan.popular ? "brand-gradient hover:brightness-110" : "bg-white text-ink hover:bg-white/90"
                     }`}
                   >
                     {buying === plan.id
@@ -175,7 +175,7 @@ function Pricing() {
           })}
         </div>
 
-        <p className="text-center text-gray-500 text-sm mt-10">
+        <p className="text-center text-muted text-sm mt-10">
           Plans are one-time payments, not auto-renewing. Buying again adds more days.
           Payments are processed securely by Razorpay. By buying you agree to our{" "}
           <Link to="/terms" className="underline">Terms</Link> and{" "}

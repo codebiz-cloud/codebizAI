@@ -1,78 +1,70 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
+import AuthLayout from "../components/AuthLayout";
+import { friendlyAuthError } from "../authErrors";
 
 function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      setMessage("✅ Account created successfully!");
-    } catch (error) {
-      setMessage(error.message);
+      navigate("/snap-sell");
+    } catch (err) {
+      setError(friendlyAuthError(err));
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
+    <AuthLayout
+      title="Start selling free ✨"
+      subtitle="3 free posts every day. No card needed."
+      footer={
+        <>
+          Already have an account? <Link to="/login" className="text-neon font-semibold">Login</Link>
+        </>
+      }
     >
-      <form
-        onSubmit={handleSignup}
-        style={{
-          width: "350px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "15px",
-        }}
-      >
-        <h1>Create Account</h1>
-
+      <form onSubmit={handleSignup} className="space-y-4">
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          style={{ padding: "12px" }}
+          autoComplete="email"
+          className="field"
         />
-
         <input
           type="password"
           placeholder="Password (min 6 characters)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          style={{ padding: "12px" }}
+          minLength={6}
+          autoComplete="new-password"
+          className="field"
         />
 
-        <button
-          type="submit"
-          style={{
-            padding: "12px",
-            cursor: "pointer",
-            background: "#2563eb",
-            color: "#fff",
-            border: "none",
-            borderRadius: "8px",
-          }}
-        >
-          Sign Up
-        </button>
+        {error && <p className="rounded-xl bg-pink/10 text-pink px-4 py-3 text-sm">{error}</p>}
 
-        <p>{message}</p>
+        <button type="submit" disabled={loading} className="btn-primary w-full">
+          {loading ? "Creating account..." : "Create free account"}
+        </button>
       </form>
-    </div>
+    </AuthLayout>
   );
 }
 

@@ -1,70 +1,77 @@
 import { Link } from "react-router-dom";
 
+// A mock Instagram Story card that shows what the tool creates.
+function StoryPreview() {
+  return (
+    <div className="relative mx-auto w-[230px] sm:w-[260px] aspect-[9/16] rounded-[2rem] p-[3px] brand-gradient shadow-2xl shadow-violet/30 rotate-2">
+      <div className="h-full w-full rounded-[1.85rem] bg-[#15131f] overflow-hidden flex flex-col">
+        <div className="flex gap-1 px-4 pt-4">
+          <span className="h-1 flex-1 rounded-full bg-white/80" />
+          <span className="h-1 flex-1 rounded-full bg-white/25" />
+          <span className="h-1 flex-1 rounded-full bg-white/25" />
+        </div>
+
+        <p className="px-4 pt-3 text-[11px] font-semibold text-white/80">@thrift.with.sanju</p>
+
+        <div className="mx-4 mt-3 flex-1 rounded-2xl bg-gradient-to-br from-[#2b2440] to-[#1a1726] flex items-center justify-center text-7xl">
+          👟
+        </div>
+
+        <div className="px-4 py-4 space-y-2">
+          <span className="inline-block rounded-full bg-neon px-2.5 py-0.5 text-[10px] font-bold text-ink">
+            NEW DROP
+          </span>
+          <p className="font-display text-lg font-bold leading-tight text-white">
+            Retro White Sneakers · Size 9
+          </p>
+          <div className="flex items-center justify-between">
+            <span className="font-display text-2xl font-bold text-neon">₹1,299</span>
+            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-ink">
+              DM to order 💬
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Hero() {
   return (
-    <section className="bg-gray-950 text-white min-h-[85vh] flex items-center justify-center px-6">
-      <div className="max-w-6xl mx-auto text-center">
+    <section className="relative overflow-hidden px-4 md:px-6 pt-14 md:pt-20 pb-20">
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[820px] rounded-full bg-violet/25 blur-[120px]" />
 
-        <span className="inline-block bg-blue-600/20 text-blue-400 px-4 py-2 rounded-full text-sm font-semibold mb-6">
-          🚀 AI Business Partner
-        </span>
+      <div className="relative max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
+        <div className="text-center md:text-left">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm text-muted">
+            <span className="h-2 w-2 rounded-full bg-neon" /> For students, creators &amp; small sellers
+          </span>
 
-        <h1 className="text-5xl md:text-7xl font-extrabold leading-tight">
-          Your <span className="text-blue-500">AI Business Partner</span>
-        </h1>
+          <h1 className="mt-6 text-[2.6rem] leading-[1.05] md:text-6xl font-bold tracking-tight">
+            Snap it.
+            <br />
+            <span className="text-gradient">Post it. Sell it.</span>
+          </h1>
 
-        <p className="mt-8 text-xl text-gray-300 max-w-3xl mx-auto leading-8">
-          Start, build and grow your business with one AI assistant.
-          Generate business plans, websites, marketing strategies,
-          emails, content and much more—all in one place.
-        </p>
+          <p className="mt-6 text-lg text-muted max-w-xl mx-auto md:mx-0 leading-8">
+            Take one photo of anything you sell. Get a ready-to-post Instagram Story,
+            caption, hashtags and WhatsApp message in Telugu, Hindi, English and 5 more
+            languages. No design skills needed.
+          </p>
 
-        <div className="flex flex-col sm:flex-row justify-center gap-5 mt-12">
-          <Link to="/signup">
-            <button className="bg-blue-600 hover:bg-blue-700 transition px-8 py-4 rounded-xl text-lg font-semibold w-60">
-              Get Started Free
-            </button>
-          </Link>
+          <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+            <Link to="/signup" className="btn-primary text-center">
+              Make my first post — free
+            </Link>
+            <Link to="/pricing" className="btn-ghost text-center">
+              See pricing
+            </Link>
+          </div>
 
-          <Link to="/login">
-            <button className="border border-gray-500 hover:border-white hover:bg-white hover:text-black transition px-8 py-4 rounded-xl text-lg font-semibold w-60">
-              Login
-            </button>
-          </Link>
+          <p className="mt-5 text-sm text-muted">3 free posts every day · No card needed</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 mt-20">
-
-          <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-            <h3 className="text-xl font-bold mb-3">
-              💼 Business Planning
-            </h3>
-            <p className="text-gray-400">
-              Validate ideas, create business plans and estimate budgets instantly.
-            </p>
-          </div>
-
-          <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-            <h3 className="text-xl font-bold mb-3">
-              📸 Snap &amp; Sell
-            </h3>
-            <p className="text-gray-400">
-              One product photo becomes a full sales kit: listing, price idea,
-              WhatsApp and Instagram posts, in Telugu, Hindi and more.
-            </p>
-          </div>
-
-          <div className="bg-gray-900 rounded-2xl p-6 border border-gray-800">
-            <h3 className="text-xl font-bold mb-3">
-              📈 Grow Your Business
-            </h3>
-            <p className="text-gray-400">
-              Get marketing strategies, SEO content, sales ideas and growth plans.
-            </p>
-          </div>
-
-        </div>
-
+        <StoryPreview />
       </div>
     </section>
   );

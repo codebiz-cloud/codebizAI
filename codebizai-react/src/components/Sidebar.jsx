@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
+import Logo from "./Logo";
 
 const NAV_ITEMS = [
-  { to: "/dashboard", label: "🤝 AI Business Partner", short: "Chat" },
-  { to: "/snap-sell", label: "📸 Snap & Sell", short: "Snap & Sell" },
-  { to: "/pricing", label: "💎 Upgrade plan", short: "💎" },
+  { to: "/snap-sell", label: "📸 Create post", short: "Create" },
+  { to: "/dashboard", label: "🤝 Hustle coach", short: "Coach" },
+  { to: "/pricing", label: "💎 Upgrade", short: "💎" },
 ];
 
 function Sidebar() {
@@ -21,22 +22,20 @@ function Sidebar() {
   };
 
   const desktopLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl transition ${
-      isActive ? "bg-blue-600 text-white" : "hover:bg-gray-800"
+    `flex items-center gap-3 px-4 py-3 rounded-2xl font-medium transition ${
+      isActive ? "brand-gradient text-white" : "text-muted hover:text-white hover:bg-white/5"
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
-    `px-3 py-2 rounded-lg text-sm font-semibold transition ${
-      isActive ? "bg-blue-600 text-white" : "text-gray-300"
+    `px-3 py-2 rounded-xl text-sm font-semibold transition ${
+      isActive ? "brand-gradient text-white" : "text-muted"
     }`;
 
   return (
     <>
       {/* Mobile top bar */}
-      <header className="md:hidden bg-gray-950 text-white border-b border-gray-800 px-4 py-3 flex items-center justify-between gap-2">
-        <span className="font-extrabold text-lg">
-          🚀 <span className="text-blue-500">CodeBizAI</span>
-        </span>
+      <header className="md:hidden bg-ink border-b border-line px-4 py-3 flex items-center justify-between gap-2">
+        <Logo to="/snap-sell" size={28} />
 
         <nav className="flex items-center gap-1">
           {NAV_ITEMS.map((item) => (
@@ -44,23 +43,17 @@ function Sidebar() {
               {item.short}
             </NavLink>
           ))}
-
-          <button
-            onClick={handleLogout}
-            className="px-3 py-2 rounded-lg text-sm text-red-400"
-          >
+          <button onClick={handleLogout} className="px-2 py-2 text-sm text-muted">
             Logout
           </button>
         </nav>
       </header>
 
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-72 h-screen bg-gray-950 border-r border-gray-800 text-white flex-col shrink-0">
-        <div className="p-6 border-b border-gray-800">
-          <h1 className="text-3xl font-extrabold">
-            🚀 <span className="text-blue-500">CodeBizAI</span>
-          </h1>
-          <p className="text-gray-400 text-sm mt-2">Your AI Business Partner</p>
+      <aside className="hidden md:flex w-72 h-screen bg-ink border-r border-line flex-col shrink-0">
+        <div className="p-6 border-b border-line">
+          <Logo to="/snap-sell" />
+          <p className="text-muted text-sm mt-3">Snap it. Post it. Sell it.</p>
         </div>
 
         <nav className="flex-1 p-5 space-y-2">
@@ -71,11 +64,8 @@ function Sidebar() {
           ))}
         </nav>
 
-        <div className="p-5 border-t border-gray-800">
-          <button
-            onClick={handleLogout}
-            className="w-full bg-red-600 hover:bg-red-700 transition py-3 rounded-xl font-semibold"
-          >
+        <div className="p-5 border-t border-line">
+          <button onClick={handleLogout} className="btn-ghost w-full">
             Logout
           </button>
         </div>

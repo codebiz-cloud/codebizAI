@@ -301,8 +301,8 @@ app.post("/api/snap-sell", requireUser, async (req, res) => {
       plan: plan.id,
       error:
         plan.id === "free"
-          ? `You used all ${plan.snapSellPerDay} free sales kits today. Upgrade to create more.`
-          : `You used all ${plan.snapSellPerDay} sales kits for today. Please come back tomorrow.`,
+          ? `You used all ${plan.snapSellPerDay} free posts today. Upgrade to create more.`
+          : `You used all ${plan.snapSellPerDay} posts for today. Please come back tomorrow.`,
     });
   }
 

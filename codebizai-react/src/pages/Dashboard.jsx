@@ -108,23 +108,24 @@ function Dashboard() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-gray-100">
+    <div className="flex flex-col md:flex-row h-screen bg-ink">
       <Sidebar />
 
       <div className="flex-1 flex flex-col p-4 md:p-6 min-h-0">
         <div className="mb-6">
           <h1 className="text-2xl md:text-4xl font-bold">
-            🤝 Your AI Business Partner
+            🤝 Hustle Coach
           </h1>
 
-          <p className="text-gray-600 mt-2">
-            Start, Build & Grow your business with AI.
+          <p className="text-muted mt-2">
+            Ask what to sell, how to price it, or how to grow your page.
           </p>
         </div>
 
         <ChatBox
           messages={messages}
           loading={loading}
+          onPick={sendMessage}
         />
 
         <ChatInput onSend={sendMessage} />

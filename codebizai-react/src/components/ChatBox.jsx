@@ -1,30 +1,38 @@
 import Message from "./Message";
 
-function ChatBox({ messages = [], loading = false }) {
+const IDEAS = [
+  "What can I sell online as a college student?",
+  "How do I get my first 100 followers for my thrift page?",
+  "How should I price handmade earrings?",
+];
+
+function ChatBox({ messages = [], loading = false, onPick }) {
   return (
-    <div className="flex-1 overflow-y-auto bg-gray-100 rounded-xl p-5 shadow">
+    <div className="flex-1 overflow-y-auto panel p-4 md:p-5">
       {messages.length === 0 ? (
-        <div className="flex items-center justify-center h-full text-gray-500 text-lg">
-          <div className="text-center">
-            <h2 className="text-2xl mb-2">👋 Welcome to CodeBizAI</h2>
-            <p>Ask me anything...</p>
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center max-w-md">
+            <h2 className="text-2xl font-bold">👋 What are we selling today?</h2>
+            <p className="text-muted mt-2">Try one of these:</p>
+            <div className="mt-5 space-y-2">
+              {IDEAS.map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  onClick={() => onPick?.(idea)}
+                  className="block w-full text-left rounded-2xl border border-line px-4 py-3 text-sm hover:border-violet transition"
+                >
+                  {idea}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
-        messages.map((msg, index) => (
-          <Message
-            key={index}
-            text={msg.text}
-            isUser={msg.isUser}
-          />
-        ))
+        messages.map((msg, index) => <Message key={index} text={msg.text} isUser={msg.isUser} />)
       )}
 
-      {loading && (
-        <div className="mt-4 text-gray-500">
-          🤖 AI is thinking...
-        </div>
-      )}
+      {loading && <div className="mt-4 text-muted">✨ Thinking...</div>}
     </div>
   );
 }
