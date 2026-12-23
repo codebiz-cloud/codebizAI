@@ -14,7 +14,7 @@ function Privacy() {
         <li><strong>Account:</strong> your email address and an encrypted login (managed by Google Firebase Authentication). We never see your password.</li>
         <li><strong>Chat messages:</strong> messages you send to the AI Business Partner and its replies, saved so you can see your history.</li>
         <li><strong>Snap &amp; Sell:</strong> the product photo you upload and the details you type (price, shop name, notes). The photo is sent to the AI to create your sales kit and is <strong>not stored</strong> by us. The generated text is saved to your account.</li>
-        <li><strong>Plan and usage:</strong> your current plan, its end date, and how many tools you used today.</li>
+        <li><strong>Plan and usage:</strong> your current plan, its end date, how many tools you used today, and which courses you bought.</li>
         <li><strong>Payments:</strong> order and payment IDs and amounts from Razorpay. Card, UPI and bank details are handled only by Razorpay and are never received or stored by us.</li>
       </ul>
 

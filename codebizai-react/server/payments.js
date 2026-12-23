@@ -2,6 +2,7 @@ import crypto from "crypto";
 import express from "express";
 import { PLANS, PAID_PLAN_IDS, getActivePlan } from "./plans.js";
 import { requireUser } from "./auth.js";
+import { findCourse, openedParts } from "./courses.js";
 
 function safeEqual(a, b) {
   const left = Buffer.from(String(a));
@@ -22,15 +23,17 @@ class PaymentError extends Error {
 
 /**
  * Confirms a payment with Razorpay itself (never trusting the browser) and
- * switches on the plan. Safe to call twice for the same payment.
+ * switches on the plan or opens the course. Safe to call twice for the same payment.
  */
 export async function applyOrderPayment({ razorpay, billing, orderId, paymentId, expectedUid }) {
   const order = await razorpay.orders.fetch(orderId);
   const uid = order?.notes?.uid;
   const planId = order?.notes?.plan;
-  const plan = PLANS[planId];
+  const course = findCourse(order?.notes?.course);
+  const plan = PAID_PLAN_IDS.includes(planId) ? PLANS[planId] : null;
+  const item = course || plan;
 
-  if (!uid || !plan || !PAID_PLAN_IDS.includes(planId)) {
+  if (!uid || !item) {
     throw new PaymentError(400, "This order does not belong to CodeBizAI.");
   }
 
@@ -38,8 +41,8 @@ export async function applyOrderPayment({ razorpay, billing, orderId, paymentId,
     throw new PaymentError(403, "This payment belongs to another account.");
   }
 
-  if (Number(order.amount) !== plan.price * 100 || order.currency !== "INR") {
-    throw new PaymentError(400, "Order amount does not match the plan.");
+  if (Number(order.amount) !== item.price * 100 || order.currency !== "INR") {
+    throw new PaymentError(400, "Order amount does not match the price.");
   }
 
   let payment = await razorpay.payments.fetch(paymentId);
@@ -54,7 +57,19 @@ export async function applyOrderPayment({ razorpay, billing, orderId, paymentId,
   }
 
   if (payment.status !== "captured") {
-    throw new PaymentError(409, "Payment is not complete yet. If money was taken, your plan will start in a few minutes.");
+    throw new PaymentError(409, "Payment is not complete yet. If money was taken, your purchase will open in a few minutes.");
+  }
+
+  if (course) {
+    const result = await billing.activateCourse({
+      uid,
+      courseId: course.id,
+      paymentId,
+      orderId,
+      amount: Number(order.amount),
+    });
+
+    return { uid, courseId: course.id, ...result };
   }
 
   const result = await billing.activatePayment({
@@ -131,7 +146,7 @@ export function registerPaymentWebhook(app, { razorpay, billing, webhookSecret }
   );
 }
 
-export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret }) {
+export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret, coursesReady = false }) {
   const ready = () => Boolean(razorpay && keyId && keySecret && billing.paymentsEnabled);
 
   app.post("/api/payment/create-order", requireUser, async (req, res) => {
@@ -168,6 +183,45 @@ export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret
     }
   });
 
+  app.post("/api/payment/create-course-order", requireUser, async (req, res) => {
+    const course = findCourse(req.body?.course);
+
+    if (!course) {
+      return res.status(400).json({ success: false, error: "Invalid course selected" });
+    }
+
+    if (!ready() || !coursesReady) {
+      return res.status(503).json({
+        success: false,
+        error: "Course payments are not open yet. Please try again later.",
+      });
+    }
+
+    try {
+      const open = openedParts(await billing.getCourses(req.user.uid));
+
+      if (course.opens.every((part) => open.includes(part))) {
+        return res.status(409).json({ success: false, error: "You already have this course." });
+      }
+
+      const order = await razorpay.orders.create({
+        amount: course.price * 100,
+        currency: "INR",
+        receipt: `cb_${course.id}_${Date.now()}`,
+        notes: { uid: req.user.uid, course: course.id },
+      });
+
+      return res.json({
+        success: true,
+        keyId,
+        order: { id: order.id, amount: order.amount, currency: order.currency },
+        course: { id: course.id, name: course.name },
+      });
+    } catch (error) {
+      return sendError(res, error, "Unable to start payment. Please try again.");
+    }
+  });
+
   app.post("/api/payment/verify", requireUser, async (req, res) => {
     const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } =
       req.body || {};
@@ -192,6 +246,12 @@ export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret
         paymentId,
         expectedUid: req.user.uid,
       });
+
+      if (result.courseId) {
+        const { id, name } = findCourse(result.courseId);
+        return res.json({ success: true, verified: true, course: { id, name } });
+      }
+
       const active = getActivePlan(result.subscription);
 
       return res.json({
@@ -201,7 +261,7 @@ export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret
         expiresAt: active.expiresAt,
       });
     } catch (error) {
-      return sendError(res, error, "Payment check failed. If money was taken, your plan will start in a few minutes.");
+      return sendError(res, error, "Payment check failed. If money was taken, your purchase will open in a few minutes. Please do not pay again.");
     }
   });
 }

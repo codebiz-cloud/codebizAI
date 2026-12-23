@@ -5,8 +5,8 @@ function RefundPolicy() {
   return (
     <LegalPage title="Refund & Cancellation Policy">
       <p>
-        {BUSINESS.brand} sells digital plans (Basic, Pro, Business) that are activated
-        instantly after payment. No physical goods are shipped.
+        {BUSINESS.brand} sells digital plans (Basic, Pro, Business) and courses that open
+        after payment is confirmed. No physical goods are shipped.
       </p>
 
       <h2>1. Cancellation</h2>
@@ -34,9 +34,15 @@ function RefundPolicy() {
         </li>
       </ul>
 
+      <p>
+        <strong>Courses:</strong> you can ask for a full refund within <strong>7 days</strong> of
+        payment. We close access to the course when we refund it.
+      </p>
+
       <h2>3. When refunds are not given</h2>
       <ul>
         <li>After a plan has been used, except in the cases above.</li>
+        <li>For a course, more than 7 days after payment, unless you could not open it.</li>
         <li>Because you are unhappy with AI-generated wording, which you can regenerate or edit.</li>
         <li>After the plan has ended.</li>
       </ul>

@@ -18,6 +18,7 @@ const { requireUser } = await import("./auth.js");
 const { createFirestoreBilling, createMemoryBilling } = await import("./billing.js");
 const { publicPlans, getActivePlan } = await import("./plans.js");
 const { registerPaymentRoutes, registerPaymentWebhook } = await import("./payments.js");
+const { loadCourseContent, registerCourseRoutes } = await import("./courses.js");
 const { validateSnapSellInput, generateSalesKit } = await import("./snapSell.js");
 
 const app = express();
@@ -133,12 +134,17 @@ app.get("/api/me/plan", requireUser, async (req, res) => {
   }
 });
 
+const courseContent = loadCourseContent();
+
 registerPaymentRoutes(app, {
   razorpay,
   billing,
   keyId: RAZORPAY_KEY_ID,
   keySecret: RAZORPAY_KEY_SECRET,
+  coursesReady: Boolean(courseContent),
 });
+
+registerCourseRoutes(app, { razorpay, billing, content: courseContent });
 
 // ==============================
 // AI CHAT

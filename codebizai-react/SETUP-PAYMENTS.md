@@ -38,6 +38,7 @@ Render → your backend service → **Environment** → add:
 | `RAZORPAY_KEY_ID` | Key Id from step 3 |
 | `RAZORPAY_KEY_SECRET` | Key Secret from step 3 |
 | `RAZORPAY_WEBHOOK_SECRET` | the secret you typed in step 4 |
+| `COURSE_CONTENT_KEY` | the key that unlocks the course lessons (keep it private) |
 | `GEMINI_API_KEY` | (already set) |
 
 Save → Render restarts the backend. In the logs you should **not** see
@@ -54,6 +55,16 @@ Save → Render restarts the backend. In the logs you should **not** see
 1. Complete Razorpay KYC so the account is activated.
 2. Switch Razorpay to **Live Mode**, generate live keys, create the webhook again
    in Live Mode, and replace the three Razorpay values in Render.
+
+## Courses
+
+Names and prices live in `server/courses.js`. The lessons are in
+`server/content/courses.enc`, encrypted because this repository is public.
+Never commit the readable lessons or the key. Until `COURSE_CONTENT_KEY` is set
+in Render, the Courses page shows but nobody can pay.
+
+After refunding a course in Razorpay, close access by hand: Firestore →
+`courseAccess` → the user's id → remove the course from `bought`.
 
 ## Plans
 

@@ -38,6 +38,12 @@ function Terms() {
           Paid plans are one-time payments in Indian Rupees (INR). They do not renew
           automatically. Buying again adds more days.
         </li>
+        <li>
+          <Link to="/courses">Courses</Link> are text lessons for a one-time price. They were
+          prepared with the help of AI tools and are general education. We do not promise a
+          particular increase in sales. You may read, save and print them for yourself and the
+          staff of your own shop, but not resell or publish them.
+        </li>
         <li>Payments are processed securely by Razorpay. We do not see or store your card or bank details.</li>
         <li>Prices may change in future. A change never affects a plan you have already paid for.</li>
         <li>Refunds follow our <Link to="/refund-policy">Refund Policy</Link>.</li>

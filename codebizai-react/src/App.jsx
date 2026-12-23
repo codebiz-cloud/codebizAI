@@ -6,6 +6,8 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import SnapSell from "./pages/SnapSell";
 import Pricing from "./pages/Pricing";
+import Courses from "./pages/Courses";
+import CourseReader from "./pages/CourseReader";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import RefundPolicy from "./pages/RefundPolicy";
@@ -20,6 +22,7 @@ function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
       <Route path="/pricing" element={<Pricing />} />
+      <Route path="/courses" element={<Courses />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/refund-policy" element={<RefundPolicy />} />
@@ -30,6 +33,15 @@ function App() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/courses/:part"
+        element={
+          <ProtectedRoute>
+            <CourseReader />
           </ProtectedRoute>
         }
       />

@@ -11,6 +11,9 @@ function Navbar() {
           <a href="/#how" className="hidden md:inline hover:text-white transition">
             How it works
           </a>
+          <Link to="/courses" className="hover:text-white transition">
+            Courses
+          </Link>
           <Link to="/pricing" className="hover:text-white transition">
             Pricing
           </Link>

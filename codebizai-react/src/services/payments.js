@@ -1,5 +1,5 @@
 import { auth } from "../firebase";
-import { createOrder, verifyPayment } from "./api";
+import { createCourseOrder, createOrder, verifyPayment } from "./api";
 
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 let scriptPromise = null;
@@ -24,13 +24,11 @@ function loadRazorpay() {
 }
 
 /**
- * Opens Razorpay checkout for a plan.
- * Resolves with { plan, expiresAt } after the server confirms the payment,
+ * Opens Razorpay checkout for an order made by the server.
+ * Resolves with the server's answer after it confirms the payment,
  * resolves with null if the user closes the payment window.
  */
-export async function buyPlan(planId) {
-  await loadRazorpay();
-  const { order, keyId, plan } = await createOrder(planId);
+function openCheckout({ order, keyId, description }) {
   const user = auth.currentUser;
 
   return new Promise((resolve, reject) => {
@@ -40,7 +38,7 @@ export async function buyPlan(planId) {
       amount: order.amount,
       currency: order.currency,
       name: "CodeBizAI",
-      description: `${plan.name} plan – ${plan.days} days`,
+      description,
       prefill: {
         email: user?.email || "",
         name: user?.displayName || "",
@@ -48,8 +46,7 @@ export async function buyPlan(planId) {
       theme: { color: "#2563eb" },
       handler: async (response) => {
         try {
-          const result = await verifyPayment(response);
-          resolve({ plan: result.plan, expiresAt: result.expiresAt });
+          resolve(await verifyPayment(response));
         } catch (error) {
           reject(error);
         }
@@ -67,4 +64,16 @@ export async function buyPlan(planId) {
 
     checkout.open();
   });
+}
+
+export async function buyPlan(planId) {
+  await loadRazorpay();
+  const { order, keyId, plan } = await createOrder(planId);
+  return openCheckout({ order, keyId, description: `${plan.name} plan – ${plan.days} days` });
+}
+
+export async function buyCourse(courseId) {
+  await loadRazorpay();
+  const { order, keyId, course } = await createCourseOrder(courseId);
+  return openCheckout({ order, keyId, description: course.name });
 }

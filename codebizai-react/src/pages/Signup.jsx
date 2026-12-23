@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import AuthLayout from "../components/AuthLayout";
@@ -11,6 +11,7 @@ function Signup() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { state } = useLocation(); // where to go back to, e.g. /courses
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -19,7 +20,7 @@ function Signup() {
 
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      navigate("/snap-sell");
+      navigate(state?.from || "/snap-sell");
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -33,7 +34,7 @@ function Signup() {
       subtitle="3 free posts every day. No card needed."
       footer={
         <>
-          Already have an account? <Link to="/login" className="text-neon font-semibold">Login</Link>
+          Already have an account? <Link to="/login" state={state} className="text-neon font-semibold">Login</Link>
         </>
       }
     >

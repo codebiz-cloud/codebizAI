@@ -7,6 +7,7 @@ import { computeNewSubscription, indiaDayKey } from "./plans.js";
  *   subscriptions/{uid}  { plan, expiresAt }
  *   payments/{paymentId} { uid, plan, orderId, amount }  -> stops double activation
  *   usage/{uid}          { day, snapSell }
+ *   courseAccess/{uid}   { bought: [courseId, ...] }
  */
 export function createFirestoreBilling(db) {
   const subRef = (uid) => db.collection("subscriptions").doc(uid);
@@ -42,6 +43,34 @@ export function createFirestoreBilling(db) {
         tx.set(subRef(uid), { ...next, updatedAt: FieldValue.serverTimestamp() });
 
         return { alreadyApplied: false, subscription: next };
+      });
+    },
+
+    async getCourses(uid) {
+      const snap = await db.collection("courseAccess").doc(uid).get();
+      return snap.exists ? snap.data().bought || [] : [];
+    },
+
+    async activateCourse({ uid, courseId, paymentId, orderId, amount }) {
+      const payRef = db.collection("payments").doc(paymentId);
+
+      return db.runTransaction(async (tx) => {
+        if ((await tx.get(payRef)).exists) return { alreadyApplied: true };
+
+        tx.set(payRef, {
+          uid,
+          course: courseId,
+          orderId,
+          amount,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        tx.set(
+          db.collection("courseAccess").doc(uid),
+          { bought: FieldValue.arrayUnion(courseId), updatedAt: FieldValue.serverTimestamp() },
+          { merge: true }
+        );
+
+        return { alreadyApplied: false };
       });
     },
 
@@ -97,6 +126,14 @@ export function createMemoryBilling() {
     },
 
     async activatePayment() {
+      throw new Error("Payments are not configured");
+    },
+
+    async getCourses() {
+      return [];
+    },
+
+    async activateCourse() {
       throw new Error("Payments are not configured");
     },
 

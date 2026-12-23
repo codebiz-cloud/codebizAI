@@ -81,6 +81,23 @@ export async function createOrder(plan) {
   return request("/api/payment/create-order", { method: "POST", body: { plan } });
 }
 
+export async function getCourses() {
+  return request("/api/courses", { withAuth: false });
+}
+
+export async function getMyCourses() {
+  return request("/api/me/courses");
+}
+
+export async function getLessons(part) {
+  const data = await request(`/api/courses/${part}/lessons`);
+  return data.part;
+}
+
+export async function createCourseOrder(course) {
+  return request("/api/payment/create-course-order", { method: "POST", body: { course } });
+}
+
 export async function verifyPayment(razorpayResponse) {
   return request("/api/payment/verify", { method: "POST", body: razorpayResponse });
 }
