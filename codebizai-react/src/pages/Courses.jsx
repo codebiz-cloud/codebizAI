@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 
@@ -32,6 +32,20 @@ function Courses() {
   const [buying, setBuying] = useState("");
   const [message, setMessage] = useState(null);
   const [loadError, setLoadError] = useState("");
+  const messageRef = useRef(null);
+
+  // The Buy buttons are far down on a phone, so bring the result into view.
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ block: "center" });
+  }, [message]);
+
+  useEffect(() => {
+    const before = document.title;
+    document.title = "Shop courses – CodeBizAI";
+    return () => {
+      document.title = before;
+    };
+  }, []);
 
   useEffect(() => {
     getCourses()
@@ -68,7 +82,7 @@ function Courses() {
       const result = await buyCourse(id);
 
       if (result) {
-        setMessage({ type: "success", text: `Payment successful. ${result.course.name} is open now.` });
+        setMessage({ type: "success", text: `Payment successful. ${result.course.name} is open now.`, part: courses.find((course) => course.id === id)?.opens[0] });
         setOpens((await getMyCourses()).opens);
       }
     } catch (error) {
@@ -86,7 +100,7 @@ function Courses() {
         <div className="max-w-2xl">
           <h1 className="text-3xl md:text-5xl font-bold">Learn to sell more from your small shop</h1>
           <p className="text-muted mt-4 text-lg">
-            Short sales and marketing courses in simple English. Read one lesson in 10 minutes,
+            Short sales and marketing courses in simple English. Read one short lesson,
             then try it with your next customer.
           </p>
         </div>
@@ -106,15 +120,24 @@ function Courses() {
 
         {message && (
           <p
+            ref={messageRef}
             role="status"
             className={`mt-8 rounded-xl px-5 py-4 ${
               message.type === "success" ? "bg-green-600/20 text-green-300" : "bg-red-600/20 text-red-300"
             }`}
           >
             {message.text}
+            {message.type === "success" && message.part && (
+              <Link to={`/courses/${message.part}`} className="block mt-2 underline font-semibold">
+                Start reading
+              </Link>
+            )}
           </p>
         )}
 
+        {!courses.length && !loadError && (
+          <p className="text-muted mt-8" role="status">Loading courses. The first time can take up to a minute.</p>
+        )}
         {loadError && <p className="text-red-400 mt-8">{loadError}</p>}
         {!paymentsEnabled && <p className="text-yellow-300 mt-8">Ordering opens soon. You can read the free lesson below now.</p>}
 

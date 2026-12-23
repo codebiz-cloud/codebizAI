@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import AuthLayout from "../components/AuthLayout";
 import { friendlyAuthError } from "../authErrors";
@@ -9,6 +9,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { state } = useLocation(); // where to go back to, e.g. /courses
@@ -25,6 +26,23 @@ function Login() {
       setError(friendlyAuthError(err));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReset = async () => {
+    setError("");
+    setNotice("");
+
+    if (!email.trim()) {
+      setError("Type your email above first, then press Forgot password.");
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setNotice("If this email has an account, a reset link is on its way. Check your spam folder too.");
+    } catch (err) {
+      setError(friendlyAuthError(err));
     }
   };
 
@@ -60,8 +78,13 @@ function Login() {
 
         {error && <p className="rounded-xl bg-pink/10 text-pink px-4 py-3 text-sm">{error}</p>}
 
+        {notice && <p role="status" className="rounded-xl bg-neon/10 text-neon px-4 py-3 text-sm">{notice}</p>}
+
         <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? "Logging in..." : "Login"}
+        </button>
+        <button type="button" onClick={handleReset} className="w-full py-2 text-sm text-muted underline">
+          Forgot password?
         </button>
       </form>
     </AuthLayout>

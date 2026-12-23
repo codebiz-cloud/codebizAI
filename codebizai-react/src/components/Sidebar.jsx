@@ -6,6 +6,7 @@ import Logo from "./Logo";
 const NAV_ITEMS = [
   { to: "/snap-sell", label: "📸 Create post", short: "Create" },
   { to: "/dashboard", label: "🤝 Hustle coach", short: "Coach" },
+  { to: "/courses", label: "📚 Courses", short: "Courses" },
   { to: "/pricing", label: "💎 Upgrade", short: "💎" },
 ];
 
