@@ -53,7 +53,7 @@ function Privacy() {
       </p>
 
       <h2>6. Children</h2>
-      <p>The service is meant for shop owners and their staff and is not directed at children under 13.</p>
+      <p>The service is meant for people who sell or run a small business and is not directed at children under 13.</p>
 
       <h2>7. Changes</h2>
       <p>If we change this policy, we will update the date at the top of this page.</p>

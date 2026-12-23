@@ -15,20 +15,20 @@ const SAMPLE = [
 ];
 
 const STEPS = [
-  ["Choose a course", "Pick what your shop needs first and create an account."],
+  ["Choose a course", "Pick what you need first and create an account."],
   ["Pay online", "Pay by UPI, card or net banking through Razorpay."],
   ["Read and try", "Your lessons open right away. Try one task with your next customer."],
 ];
 
 const FAQ = [
-  ["Who are these courses for?", "Owners and staff of small shops: clothes, footwear, gifts, grocery, mobile accessories. You do not need any marketing experience."],
+  ["Who are these courses for?", "Anyone who sells: shop owners and staff, people who sell from home, online resellers, tailors, beauticians, repair workers, freelancers and sales staff. You do not need any marketing experience. If you do not sell anything yet, these courses may not help you."],
   ["Are there videos?", "No. The courses are short lessons to read in simple English, with ready-to-use lines, examples and tasks. You can read them on your phone or print them."],
-  ["How long are the lessons?", "Short. Each lesson takes a minute or two to read, and ends with one task to try in your shop. The practice is the main part."],
+  ["How long are the lessons?", "Short. Each lesson takes a minute or two to read, and ends with one task to try in your own work. The practice is the main part."],
   ["Will my sales go up?", "We cannot promise that. Results depend on your products, prices, location and how often you practise. You get clear methods to try and a way to check what works."],
   ["Can I open my course again later?", "Yes. Log in with the same account on any phone or computer."],
 ];
 
-const PART_NAMES = { counter: "Selling at the counter", social: "WhatsApp and Instagram for shops", tools: "Shop tools" };
+const PART_NAMES = { counter: "Selling at the counter", social: "WhatsApp and Instagram selling", tools: "Seller tools" };
 
 function Courses() {
   const navigate = useNavigate();
@@ -98,7 +98,7 @@ function Courses() {
 
       <main className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
         <div className="max-w-2xl">
-          <h1 className="text-3xl md:text-5xl font-bold">Learn to sell more from your small shop</h1>
+          <h1 className="text-3xl md:text-5xl font-bold">Learn to sell more, face to face and on WhatsApp</h1>
           <p className="text-muted mt-4 text-lg">
             Short sales and marketing courses in simple English. Read one short lesson,
             then try it with your next customer.

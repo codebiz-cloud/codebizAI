@@ -16,9 +16,9 @@ export const COURSES = {
   },
   social: {
     id: "social",
-    name: "WhatsApp and Instagram for shops",
+    name: "WhatsApp and Instagram selling",
     price: 299,
-    text: "10 lessons on getting people to message and visit.",
+    text: "10 lessons on getting people to message, visit and order.",
     opens: ["social"],
     points: ["Set up WhatsApp Business", "Take clear photos with a phone", "Write a status that gets replies", "Make simple product Reels", "Plan festival offers", "Track which posts bring sales"],
   },

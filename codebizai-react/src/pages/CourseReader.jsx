@@ -21,6 +21,12 @@ function Lesson({ lesson, number }) {
       <ol className="list-decimal pl-6 mt-2 space-y-1">{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>
       <h3 className="mt-6 text-lg font-bold">Example</h3>
       <p className="mt-2">{lesson.ex}</p>
+      {lesson.alt && (
+        <>
+          <h3 className="mt-6 text-lg font-bold">Home business, service or sales job</h3>
+          <p className="mt-2">{lesson.alt}</p>
+        </>
+      )}
       <p className="mt-6 rounded-xl bg-violet-100 p-5"><strong>Your task:</strong> {lesson.task}</p>
     </section>
   );
@@ -84,7 +90,7 @@ function CourseReader() {
         {error && <p className="mt-8 text-red-700" role="alert">{error}</p>}
         {content && (
           <>
-            <h1 className="mt-6 text-3xl md:text-5xl font-bold">{content.name || "Shop tools"}</h1>
+            <h1 className="mt-6 text-3xl md:text-5xl font-bold">{content.name || "Seller tools"}</h1>
             {content.lessons ? (
               <>
                 <p className="mt-4">{content.intro}</p>

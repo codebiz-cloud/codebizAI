@@ -13,7 +13,7 @@ function Terms() {
 
       <h2>1. The service</h2>
       <p>
-        {BUSINESS.brand} sells short sales and marketing courses for small shops. The courses are
+        {BUSINESS.brand} sells short sales and marketing courses for people who run or work in a small business. The courses are
         text lessons with examples, tasks and worksheets. They were prepared with the help of AI
         tools and are general education, not financial or legal advice. We do not promise a
         particular increase in sales. You are responsible for the decisions you make in your own
@@ -40,9 +40,9 @@ function Terms() {
       </ul>
 
       <h2>4. Using the courses</h2>
-      <p>You may read, save and print the lessons for yourself and the staff of your own shop. You agree not to:</p>
+      <p>You may read, save and print the lessons for yourself and the staff of your own business. You agree not to:</p>
       <ul>
-        <li>resell, publish or share the lessons outside your shop;</li>
+        <li>resell, publish or share the lessons outside your business;</li>
         <li>share your login with others;</li>
         <li>try to break, overload or misuse the service.</li>
       </ul>
