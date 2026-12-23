@@ -17,6 +17,7 @@ const SAMPLE = [
 const FAQ = [
   ["Who are these courses for?", "Owners and staff of small shops: clothes, footwear, gifts, grocery, mobile accessories. You do not need any marketing experience."],
   ["Are there videos?", "No. The courses are short lessons to read in simple English, with ready-to-use lines, examples and tasks. You can read them on your phone or print them."],
+  ["How long are the lessons?", "Short. Each lesson takes a minute or two to read, and ends with one task to try in your shop. The practice is the main part."],
   ["Will my sales go up?", "We cannot promise that. Results depend on your products, prices, location and how often you practise. You get clear methods to try and a way to check what works."],
   ["Can I open my course again later?", "Yes. Log in with the same account on any phone or computer."],
 ];
