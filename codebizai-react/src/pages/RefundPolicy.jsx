@@ -5,8 +5,9 @@ function RefundPolicy() {
   return (
     <LegalPage title="Refund & Cancellation Policy">
       <p>
-        {BUSINESS.brand} sells digital plans (Basic, Pro, Business) and courses that open
-        after payment is confirmed. No physical goods are shipped.
+        {BUSINESS.brand} sells digital courses that open after payment is confirmed. No physical
+        goods are shipped. The Basic, Pro and Business plans are no longer sold. If you bought one
+        and it has not ended, email us and we will refund the unused part.
       </p>
 
       <h2>1. Cancellation</h2>

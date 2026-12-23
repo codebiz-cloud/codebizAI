@@ -14,6 +14,12 @@ const SAMPLE = [
   ["“Then go to the other shop.”", "“No problem, please compare. I can keep this one aside for you until evening.”"],
 ];
 
+const STEPS = [
+  ["Choose a course", "Pick what your shop needs first and create an account."],
+  ["Pay online", "Pay by UPI, card or net banking through Razorpay."],
+  ["Read and try", "Your lessons open right away. Try one task with your next customer."],
+];
+
 const FAQ = [
   ["Who are these courses for?", "Owners and staff of small shops: clothes, footwear, gifts, grocery, mobile accessories. You do not need any marketing experience."],
   ["Are there videos?", "No. The courses are short lessons to read in simple English, with ready-to-use lines, examples and tasks. You can read them on your phone or print them."],
@@ -40,13 +46,6 @@ function Courses() {
     if (message) messageRef.current?.scrollIntoView({ block: "center" });
   }, [message]);
 
-  useEffect(() => {
-    const before = document.title;
-    document.title = "Shop courses – CodeBizAI";
-    return () => {
-      document.title = before;
-    };
-  }, []);
 
   useEffect(() => {
     getCourses()
@@ -104,6 +103,7 @@ function Courses() {
             Short sales and marketing courses in simple English. Read one short lesson,
             then try it with your next customer.
           </p>
+          <a href="#free-lesson" className="btn-ghost inline-block mt-6">Read the free lesson</a>
         </div>
 
         {opens.length > 0 && (
@@ -170,6 +170,18 @@ function Courses() {
         </div>
 
         <section className="mt-16">
+          <h2 className="text-2xl md:text-4xl font-bold">How it works</h2>
+          <ol className="grid md:grid-cols-3 gap-5 mt-6">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="panel p-6">
+                <h3 className="text-lg font-bold">{i + 1}. {title}</h3>
+                <p className="mt-2 text-muted leading-7">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="free-lesson" className="mt-16 scroll-mt-24">
           <h2 className="text-2xl md:text-4xl font-bold">Free lesson: “Give me a lower price”</h2>
           <p className="text-muted mt-4 max-w-2xl leading-7">
             A quick discount teaches customers to ask every time. First show the value. Then, if

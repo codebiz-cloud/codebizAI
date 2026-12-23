@@ -20,7 +20,7 @@ function Signup() {
 
     try {
       await createUserWithEmailAndPassword(auth, email, password);
-      navigate(state?.from || "/snap-sell");
+      navigate(state?.from || "/courses");
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -30,8 +30,8 @@ function Signup() {
 
   return (
     <AuthLayout
-      title="Start selling free ✨"
-      subtitle="3 free posts every day. No card needed."
+      title="Create your account"
+      subtitle="Your courses open in this account after payment."
       footer={
         <>
           Already have an account? <Link to="/login" state={state} className="text-neon font-semibold">Login</Link>

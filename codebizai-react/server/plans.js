@@ -42,6 +42,9 @@ export const PLANS = {
 
 export const PAID_PLAN_IDS = ["basic", "pro", "business"];
 
+// Plans need the Gemini tools. Set to true again only when GEMINI_API_KEY is back.
+export const PLANS_ON_SALE = false;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function publicPlans() {

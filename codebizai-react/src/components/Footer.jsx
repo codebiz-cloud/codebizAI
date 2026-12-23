@@ -3,7 +3,6 @@ import Logo from "./Logo";
 
 const LINKS = [
   { to: "/courses", label: "Courses" },
-  { to: "/pricing", label: "Pricing" },
   { to: "/contact", label: "Contact" },
   { to: "/terms", label: "Terms" },
   { to: "/privacy", label: "Privacy" },

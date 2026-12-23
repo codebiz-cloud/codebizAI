@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import express from "express";
-import { PLANS, PAID_PLAN_IDS, getActivePlan } from "./plans.js";
+import { PLANS, PAID_PLAN_IDS, PLANS_ON_SALE, getActivePlan } from "./plans.js";
 import { requireUser } from "./auth.js";
 import { findCourse, openedParts } from "./courses.js";
 
@@ -155,6 +155,10 @@ export function registerPaymentRoutes(app, { razorpay, billing, keyId, keySecret
 
     if (!plan || !PAID_PLAN_IDS.includes(planId)) {
       return res.status(400).json({ success: false, error: "Invalid plan selected" });
+    }
+
+    if (!PLANS_ON_SALE) {
+      return res.status(410).json({ success: false, error: "Plans are not on sale now. Please see our courses." });
     }
 
     if (!ready()) {

@@ -21,7 +21,7 @@ function Login() {
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      navigate(state?.from || "/snap-sell");
+      navigate(state?.from || "/courses");
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {
@@ -49,7 +49,7 @@ function Login() {
   return (
     <AuthLayout
       title="Welcome back 👋"
-      subtitle="Log in and make your next post."
+      subtitle="Log in to read your courses."
       footer={
         <>
           New here? <Link to="/signup" state={state} className="text-neon font-semibold">Create a free account</Link>

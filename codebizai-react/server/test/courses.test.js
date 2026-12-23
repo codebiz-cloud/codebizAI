@@ -79,9 +79,10 @@ test("webhook opens the bundle", async () => {
   assert.deepEqual((await call("/me/courses", "c")).data.opens, ["counter", "social", "tools"]);
 });
 
-test("plans still work and bad ids are refused", async () => {
-  const { data } = await call("/payment/create-order", "d", { plan: "pro" });
-  assert.equal((await pay("d", data.order.id)).data.plan.id, "pro");
+test("plans are not sold, but an old plan payment is still honoured", async () => {
+  assert.equal((await call("/payment/create-order", "d", { plan: "pro" })).status, 410);
+  const old = await razorpay.orders.create({ amount: 19900, currency: "INR", notes: { uid: "d", plan: "pro" } });
+  assert.equal((await pay("d", old.id)).data.plan.id, "pro");
   assert.deepEqual(plans, ["pro"]);
   assert.equal((await call("/payment/create-course-order", "d", { course: "constructor" })).status, 400);
 });

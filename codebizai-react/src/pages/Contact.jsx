@@ -21,8 +21,8 @@ function Contact() {
 
       <h2>Payment problems</h2>
       <p>
-        If money was taken but your plan did not start, please wait 10 minutes and refresh the
-        Pricing page; plans usually start automatically. If it still has not started, email us
+        If money was taken but your course did not open, please wait 10 minutes and refresh the
+        Courses page. Do not pay again. If it still has not opened, email us
         your Razorpay payment ID and we will fix it. See our{" "}
         <Link to="/refund-policy">Refund Policy</Link>.
       </p>
