@@ -12,16 +12,19 @@ function Privacy() {
       <h2>1. Information we collect</h2>
       <ul>
         <li><strong>Account:</strong> your email address and an encrypted login (managed by Google Firebase Authentication). We never see your password.</li>
-        <li><strong>Chat messages:</strong> messages you send to the AI Business Partner and its replies, saved so you can see your history.</li>
-        <li><strong>Snap &amp; Sell:</strong> the product photo you upload and the details you type (price, shop name, notes). The photo is sent to the AI to create your sales kit and is <strong>not stored</strong> by us. The generated text is saved to your account.</li>
-        <li><strong>Plan and usage:</strong> your current plan, its end date, how many tools you used today, and which courses you bought.</li>
+        <li><strong>Courses:</strong> which courses you bought.</li>
         <li><strong>Payments:</strong> order and payment IDs and amounts from Razorpay. Card, UPI and bank details are handled only by Razorpay and are never received or stored by us.</li>
       </ul>
+      <p>
+        If you used our earlier AI tools (chat and Snap &amp; Sell), your saved messages, generated
+        text, plan and usage details stay in your account until you ask us to delete them. Those
+        tools are switched off now.
+      </p>
 
       <h2>2. How we use it</h2>
       <ul>
-        <li>To provide the AI tools and show your history.</li>
-        <li>To activate paid plans and apply daily limits.</li>
+        <li>To open the courses you bought.</li>
+        <li>To confirm payments and handle refunds.</li>
         <li>To prevent abuse and keep the service secure.</li>
         <li>To reply when you contact us.</li>
       </ul>
@@ -31,7 +34,6 @@ function Privacy() {
       <p>We use trusted providers that process data on our behalf:</p>
       <ul>
         <li><strong>Google Firebase</strong> – login and database (data stored in India, asia-south1).</li>
-        <li><strong>Google Gemini API</strong> – processes your messages and photos to generate AI responses.</li>
         <li><strong>Razorpay</strong> – payment processing.</li>
         <li><strong>Vercel and Render</strong> – website and server hosting.</li>
       </ul>
@@ -39,7 +41,7 @@ function Privacy() {
       <h2>4. Security</h2>
       <p>
         Data is sent over encrypted connections (HTTPS). Each user can access only their own data,
-        and plans and payments can be changed only by our server.
+        and course access and payments can be changed only by our server.
       </p>
 
       <h2>5. Keeping and deleting data</h2>
@@ -51,7 +53,7 @@ function Privacy() {
       </p>
 
       <h2>6. Children</h2>
-      <p>The service is meant for business owners and is not directed at children under 13.</p>
+      <p>The service is meant for shop owners and their staff and is not directed at children under 13.</p>
 
       <h2>7. Changes</h2>
       <p>If we change this policy, we will update the date at the top of this page.</p>
