@@ -3,5 +3,5 @@ export const BUSINESS = {
   owner: "Krishna Raju Lagidi",
   email: "codebizai@gmail.com",
   website: "https://codebiz-ai.vercel.app",
-  updated: "23 December 2026",
+  updated: "24 December 2026",
 };

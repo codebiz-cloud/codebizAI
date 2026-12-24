@@ -14,6 +14,7 @@ function Privacy() {
         <li><strong>Account:</strong> your email address and an encrypted login (managed by Google Firebase Authentication). We never see your password.</li>
         <li><strong>Courses:</strong> which courses you bought.</li>
         <li><strong>Payments:</strong> order and payment IDs and amounts from Razorpay. Card, UPI and bank details are handled only by Razorpay and are never received or stored by us.</li>
+        <li><strong>Visits:</strong> which pages are opened, the site you came from, your approximate location (country, state, city), and your device type and browser. This is counted with Vercel Web Analytics, which does not use cookies. We use only the totals.</li>
       </ul>
       <p>
         If you used our earlier AI tools (chat and Snap &amp; Sell), your saved messages, generated
@@ -25,6 +26,7 @@ function Privacy() {
       <ul>
         <li>To open the courses you bought.</li>
         <li>To confirm payments and handle refunds.</li>
+        <li>To see how many people visit and which pages are useful.</li>
         <li>To prevent abuse and keep the service secure.</li>
         <li>To reply when you contact us.</li>
       </ul>
@@ -35,7 +37,7 @@ function Privacy() {
       <ul>
         <li><strong>Google Firebase</strong> – login and database (data stored in India, asia-south1).</li>
         <li><strong>Razorpay</strong> – payment processing.</li>
-        <li><strong>Vercel and Render</strong> – website and server hosting.</li>
+        <li><strong>Vercel and Render</strong> – website and server hosting, and visit counts (Vercel).</li>
       </ul>
 
       <h2>4. Security</h2>
